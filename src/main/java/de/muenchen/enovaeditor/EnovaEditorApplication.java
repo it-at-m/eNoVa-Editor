@@ -1,5 +1,6 @@
 package de.muenchen.enovaeditor;
 
+import de.muenchen.enovaeditor.config.InstallLocationCheck;
 import de.muenchen.enovaeditor.config.manufacturer.ManufacturerInfoLoader;
 import de.muenchen.enovaeditor.error.ProblemDialog;
 import javafx.application.Application;
@@ -25,6 +26,11 @@ public class EnovaEditorApplication extends Application {
     @Override
     public void start(Stage stage) {
         try {
+            if (!InstallLocationCheck.check()) {
+                Platform.exit();
+                return;
+            }
+
             FXMLLoader fxmlLoader =
                     new FXMLLoader(EnovaEditorApplication.class.getResource("main-view.fxml"));
 
