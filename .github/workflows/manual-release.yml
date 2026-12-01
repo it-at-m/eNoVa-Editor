@@ -16,8 +16,68 @@ concurrency:
   group: manual-release
 
 jobs:
+  linux-distribution:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_VERSION: ${{ inputs.releaseVersion }}
+
+    steps:
+      - name: Validate release inputs
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Releases must be created from the main branch." >&2
+            exit 1
+          fi
+
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "releaseVersion must use the format X.Y.Z." >&2
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Read Java version
+        id: java-version
+        shell: pwsh
+        run: |
+          [xml]$pom = Get-Content -Raw pom.xml
+          $javaVersion = $pom.project.properties.'java.version'
+
+          if ([string]::IsNullOrWhiteSpace($javaVersion)) {
+            throw "Could not determine Java version from pom.xml."
+          }
+
+          "version=$javaVersion" >> $env:GITHUB_OUTPUT
+          Write-Host "Java version: $javaVersion"
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ steps.java-version.outputs.version }}
+          cache: maven
+
+      - name: Set release version
+        run: ./mvnw -B org.codehaus.mojo:versions-maven-plugin:2.19.1:set "-DnewVersion=$RELEASE_VERSION" -DgenerateBackupPoms=false
+
+      - name: Build Linux distribution
+        run: ./mvnw -B clean package -Pdist
+
+      - name: Verify Linux distribution
+        run: test -f "target/eNoVA-editor-$RELEASE_VERSION-linux.zip"
+
+      - name: Upload Linux distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-distribution
+          path: target/eNoVA-editor-${{ inputs.releaseVersion }}-linux.zip
+          if-no-files-found: error
+
   release:
     runs-on: windows-latest
+    needs: linux-distribution
     permissions:
       contents: write
       pull-requests: write
@@ -92,11 +152,17 @@ jobs:
       - name: Verify distribution
         shell: pwsh
         run: |
-          $file = "target/eNoVA-editor-$env:RELEASE_VERSION.zip"
+          $file = "target/eNoVA-editor-$env:RELEASE_VERSION-windows.zip"
 
           if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
             throw "Distribution ZIP not found: $file"
           }
+
+      - name: Download Linux distribution
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-distribution
+          path: target
 
       - name: Commit and tag release version locally
         shell: pwsh
@@ -130,11 +196,13 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $tag = "v$env:RELEASE_VERSION"
-          $file = "target/eNoVA-editor-$env:RELEASE_VERSION.zip"
+          $windowsFile = "target/eNoVA-editor-$env:RELEASE_VERSION-windows.zip"
+          $linuxFile = "target/eNoVA-editor-$env:RELEASE_VERSION-linux.zip"
 
           git push origin "refs/tags/$tag"
           gh release create "$tag" `
-            "$file" `
+            "$windowsFile" `
+            "$linuxFile" `
             --title "eNoVA Editor $env:RELEASE_VERSION" `
             --verify-tag `
             --generate-notes
