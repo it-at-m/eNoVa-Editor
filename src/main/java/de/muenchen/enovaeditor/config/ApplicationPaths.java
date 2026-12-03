@@ -67,7 +67,13 @@ public final class ApplicationPaths {
         String configHome = System.getenv("XDG_CONFIG_HOME");
 
         if (configHome != null && !configHome.isBlank()) {
-            return resolveUserDirectory("XDG_CONFIG_HOME", configHome);
+            try {
+                if (Path.of(configHome).isAbsolute()) {
+                    return resolveUserDirectory("XDG_CONFIG_HOME", configHome);
+                }
+            } catch (InvalidPathException e) {
+                return resolveUserDirectory("XDG_CONFIG_HOME", configHome);
+            }
         }
 
         if (userHome == null || userHome.isBlank()) {
