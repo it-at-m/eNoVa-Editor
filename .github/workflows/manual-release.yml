@@ -127,12 +127,21 @@ jobs:
 
       - name: Check release tag and development version
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $tag = "v$env:RELEASE_VERSION"
-          $existingTag = git ls-remote --tags origin "refs/tags/$tag"
-          if ($existingTag) {
-            throw "Tag $tag already exists."
+
+          $PSNativeCommandUseErrorActionPreference = $false
+          $releaseLookup = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" 2>&1
+          $releaseLookupExitCode = $LASTEXITCODE
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($releaseLookupExitCode -eq 0) {
+            throw "Release $tag already exists."
+          }
+          if (($releaseLookup -join " ") -notmatch "HTTP 404|Not Found") {
+            throw "Could not verify whether release $tag already exists: $releaseLookup"
           }
 
           [xml]$pom = Get-Content -Raw pom.xml
@@ -165,6 +174,7 @@ jobs:
           path: target
 
       - name: Commit and tag release version locally
+        id: release-commit
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -172,7 +182,60 @@ jobs:
             git -c "user.name=github-actions[bot]" -c "user.email=41898282+github-actions[bot]@users.noreply.github.com" `
               commit -m "chore: release $env:RELEASE_VERSION" -- pom.xml
           }
-          git tag "v$env:RELEASE_VERSION"
+          $releaseCommit = (git rev-parse HEAD).Trim()
+          if ($releaseCommit -eq $env:GITHUB_SHA) {
+            throw "Setting the release version did not create a release commit."
+          }
+          "release_commit=$releaseCommit" >> $env:GITHUB_OUTPUT
+
+      - name: Create or verify release tag
+        id: release-tag
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tag = "v$env:RELEASE_VERSION"
+          $releaseCommit = "${{ steps.release-commit.outputs.release_commit }}"
+          $releaseTree = (git rev-parse "$($releaseCommit)^{tree}").Trim()
+          $tagEndpoint = "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$tag"
+          $tagLookup = gh api $tagEndpoint 2>&1
+          $tagLookupExitCode = $LASTEXITCODE
+
+          if ($tagLookupExitCode -eq 0) {
+            $remoteObject = ($tagLookup -join "`n" | ConvertFrom-Json).object
+            while ($remoteObject.type -eq "tag") {
+              $remoteTag = gh api "repos/$env:GITHUB_REPOSITORY/git/tags/$($remoteObject.sha)" 2>&1
+              if ($LASTEXITCODE -ne 0) {
+                throw "Could not resolve existing annotated tag $tag."
+              }
+              $remoteObject = ($remoteTag -join "`n" | ConvertFrom-Json).object
+            }
+            if ($remoteObject.type -ne "commit") {
+              throw "Existing tag $tag does not point to a commit."
+            }
+
+            $remoteCommitJson = gh api "repos/$env:GITHUB_REPOSITORY/git/commits/$($remoteObject.sha)" 2>&1
+            if ($LASTEXITCODE -ne 0) {
+              throw "Could not inspect the commit targeted by existing tag $tag."
+            }
+            $remoteCommit = ($remoteCommitJson -join "`n" | ConvertFrom-Json)
+            if ($remoteCommit.tree.sha -ne $releaseTree `
+                -or $remoteCommit.parents.Count -ne 1 `
+                -or $remoteCommit.parents[0].sha -ne $env:GITHUB_SHA) {
+              throw "Tag $tag exists but does not point to the intended release commit."
+            }
+          } else {
+            if (($tagLookup -join " ") -notmatch "HTTP 404|Not Found") {
+              throw "Could not verify whether tag $tag already exists: $tagLookup"
+            }
+            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" `
+              -f "ref=refs/tags/$tag" `
+              -f "sha=$releaseCommit"
+            if ($LASTEXITCODE -ne 0) {
+              throw "Could not create release tag $tag."
+            }
+          }
 
       - name: Set next development version
         shell: pwsh
@@ -199,7 +262,6 @@ jobs:
           $windowsFile = "target/eNoVA-editor-$env:RELEASE_VERSION-windows.zip"
           $linuxFile = "target/eNoVA-editor-$env:RELEASE_VERSION-linux.zip"
 
-          git push origin "refs/tags/$tag"
           gh release create "$tag" `
             "$windowsFile" `
             "$linuxFile" `
