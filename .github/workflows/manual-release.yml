@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RELEASE_VERSION: ${{ inputs.releaseVersion }}
+      DEVELOPMENT_VERSION: ${{ inputs.developmentVersion }}
 
     steps:
       - name: Validate release inputs
@@ -38,10 +39,23 @@ jobs:
             exit 1
           fi
 
+          if [[ ! "$DEVELOPMENT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
+            echo "developmentVersion must use the format X.Y.Z-SNAPSHOT." >&2
+            exit 1
+          fi
+
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Check development version
+        shell: pwsh
+        run: |
+          [xml]$pom = Get-Content -Raw pom.xml
+          if ($pom.project.version -ceq $env:DEVELOPMENT_VERSION) {
+            throw "developmentVersion already matches pom.xml; there would be no version change to propose."
+          }
 
       - name: Read Java version
         id: java-version
@@ -58,7 +72,7 @@ jobs:
           Write-Host "Java version: $javaVersion"
 
       - name: Set up Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${{ steps.java-version.outputs.version }}
@@ -74,7 +88,7 @@ jobs:
         run: test -f "target/eNoVA-editor-$RELEASE_VERSION-linux.zip"
 
       - name: Upload Linux distribution
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: linux-distribution
           path: target/eNoVA-editor-${{ inputs.releaseVersion }}-linux.zip
@@ -91,23 +105,8 @@ jobs:
       DEVELOPMENT_VERSION: ${{ inputs.developmentVersion }}
 
     steps:
-      - name: Validate release inputs
-        shell: pwsh
-        run: |
-          if ($env:GITHUB_REF -ne "refs/heads/main") {
-            throw "Releases must be created from the main branch."
-          }
-
-          if ($env:RELEASE_VERSION -notmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z') {
-            throw "releaseVersion must use the format X.Y.Z."
-          }
-
-          if ($env:DEVELOPMENT_VERSION -cnotmatch '\A[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT\z') {
-            throw "developmentVersion must use the format X.Y.Z-SNAPSHOT."
-          }
-
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -126,13 +125,13 @@ jobs:
           Write-Host "Java version: $javaVersion"
 
       - name: Set up Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${{ steps.java-version.outputs.version }}
           cache: maven
 
-      - name: Check release tag and development version
+      - name: Check release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -149,11 +148,6 @@ jobs:
           }
           if (($releaseLookup -join " ") -notmatch "HTTP 404|Not Found") {
             throw "Could not verify whether release $tag already exists: $releaseLookup"
-          }
-
-          [xml]$pom = Get-Content -Raw pom.xml
-          if ($pom.project.version -eq $env:DEVELOPMENT_VERSION) {
-            throw "developmentVersion already matches pom.xml; there would be no version change to propose."
           }
 
       - name: Set release version
@@ -175,13 +169,12 @@ jobs:
           }
 
       - name: Download Linux distribution
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: linux-distribution
           path: target
 
-      - name: Commit and tag release version locally
-        id: release-commit
+      - name: Commit release version locally if changed
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -189,60 +182,39 @@ jobs:
             git -c "user.name=github-actions[bot]" -c "user.email=41898282+github-actions[bot]@users.noreply.github.com" `
               commit -m "chore: release $env:RELEASE_VERSION" -- pom.xml
           }
-          $releaseCommit = (git rev-parse HEAD).Trim()
-          if ($releaseCommit -eq $env:GITHUB_SHA) {
-            throw "Setting the release version did not create a release commit."
-          }
-          "release_commit=$releaseCommit" >> $env:GITHUB_OUTPUT
 
       - name: Create or verify release tag
-        id: release-tag
-        shell: pwsh
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $PSNativeCommandUseErrorActionPreference = $false
-          $tag = "v$env:RELEASE_VERSION"
-          $releaseCommit = "${{ steps.release-commit.outputs.release_commit }}"
-          $releaseTree = (git rev-parse "$($releaseCommit)^{tree}").Trim()
-          $tagEndpoint = "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$tag"
-          $tagLookup = gh api $tagEndpoint 2>&1
-          $tagLookupExitCode = $LASTEXITCODE
+          set -euo pipefail
+          tag="v$RELEASE_VERSION"
+          release_commit="$(git rev-parse HEAD)"
+          gh auth setup-git
+          existing_tag="$(git ls-remote --tags origin "refs/tags/$tag")"
 
-          if ($tagLookupExitCode -eq 0) {
-            $remoteObject = ($tagLookup -join "`n" | ConvertFrom-Json).object
-            while ($remoteObject.type -eq "tag") {
-              $remoteTag = gh api "repos/$env:GITHUB_REPOSITORY/git/tags/$($remoteObject.sha)" 2>&1
-              if ($LASTEXITCODE -ne 0) {
-                throw "Could not resolve existing annotated tag $tag."
+          if [[ -n "$existing_tag" ]]; then
+            git fetch --no-tags origin "refs/tags/$tag"
+            tagged_commit="$(git rev-parse 'FETCH_HEAD^{commit}')"
+            if [[ "$release_commit" == "$GITHUB_SHA" ]]; then
+              # An already-versioned main commit is released directly.
+              [[ "$tagged_commit" == "$GITHUB_SHA" ]] || {
+                echo "Tag $tag does not point to the release commit." >&2
+                exit 1
               }
-              $remoteObject = ($remoteTag -join "`n" | ConvertFrom-Json).object
-            }
-            if ($remoteObject.type -ne "commit") {
-              throw "Existing tag $tag does not point to a commit."
-            }
-
-            $remoteCommitJson = gh api "repos/$env:GITHUB_REPOSITORY/git/commits/$($remoteObject.sha)" 2>&1
-            if ($LASTEXITCODE -ne 0) {
-              throw "Could not inspect the commit targeted by existing tag $tag."
-            }
-            $remoteCommit = ($remoteCommitJson -join "`n" | ConvertFrom-Json)
-            if ($remoteCommit.tree.sha -ne $releaseTree `
-                -or $remoteCommit.parents.Count -ne 1 `
-                -or $remoteCommit.parents[0].sha -ne $env:GITHUB_SHA) {
-              throw "Tag $tag exists but does not point to the intended release commit."
-            }
-          } else {
-            if (($tagLookup -join " ") -notmatch "HTTP 404|Not Found") {
-              throw "Could not verify whether tag $tag already exists: $tagLookup"
-            }
-            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" `
-              -f "ref=refs/tags/$tag" `
-              -f "sha=$releaseCommit"
-            if ($LASTEXITCODE -ne 0) {
-              throw "Could not create release tag $tag."
-            }
-          }
+            else
+              # A retry creates a new local commit; compare its tree and parent instead.
+              [[ "$(git rev-parse "$tagged_commit^{tree}")" == "$(git rev-parse "$release_commit^{tree}")" &&
+                 "$(git rev-list --parents -n 1 "$tagged_commit")" == "$tagged_commit $GITHUB_SHA" ]] || {
+                echo "Tag $tag does not point to the intended release commit." >&2
+                exit 1
+              }
+            fi
+          else
+            git tag "$tag" "$release_commit"
+            git push origin "refs/tags/$tag"
+          fi
 
       - name: Set next development version
         shell: pwsh
