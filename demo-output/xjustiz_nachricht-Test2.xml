@@ -259,7 +259,7 @@
 						<tns:art listVersionID="1.0">
 							<code>001</code>
 						</tns:art>
-						<tns:belastung></tns:belastung>
+						<tns:belastung>3</tns:belastung>
 					</tns:erbbaurecht>
 				</tns:auswahl_buchungsstelle>
 			</tns:buchungsstelle>
@@ -299,8 +299,8 @@
 								<tns:anteilSonstiges>17 Quadratmeter</tns:anteilSonstiges>
 							</tns:auswahl_anteil>
 						</tns:anteil>
-						<tns:herrschendeBuchungsstelle></tns:herrschendeBuchungsstelle>
-						<tns:dienendeBuchungsstelle></tns:dienendeBuchungsstelle>
+						<tns:herrschendeBuchungsstelle>3</tns:herrschendeBuchungsstelle><!--vermutlich Verweis auf eine ID -->
+						<tns:dienendeBuchungsstelle>3</tns:dienendeBuchungsstelle><!--vermutlich Verweis auf eine ID -->
 					</tns:miteigentumP3GBO>
 				</tns:auswahl_buchungsstelle>
 			</tns:buchungsstelle>
@@ -346,7 +346,7 @@
 		</tns:beschreibungDesBetroffenenRechts>
 		<tns:beschreibungDesBetroffenenRechts> 
 			<tns:buchungsstelle>
-				<tns:lfdNummer>4</tns:lfdNummer><!--Diese Nummer ist optional, wird nirgends referenziert und muss anscheinend auch nicht fortlaufend, beginnnend mit 1 sein. Sinn? -->
+				<tns:lfdNummer>9</tns:lfdNummer><!--Diese Nummer ist optional und muss anscheinend auch nicht fortlaufend, beginnnend mit 1 sein. Möglicherweise referenziert von erbbaurecht und miteigentumP3GBO-->
 				<tns:auswahl_buchungsstelle>
 					<tns:grundstueck>
 						<tns:flurstuecke>
