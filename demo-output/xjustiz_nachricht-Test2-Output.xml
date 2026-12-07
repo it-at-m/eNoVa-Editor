@@ -6,7 +6,7 @@
    <tns:nachrichtenkopf xjustizVersion="3.6.2"><!--In der Antwort muss der Nachrichtenkopf praktisch komplett neu geschrieben werden. 
 			Lediglich die Absenderdaten können für den Notar-Empfänger verwendet werden. 
 			Derzeit gehe ich davon aus, dass das Grundbuchamt eine eigene Nachricht bekommt, das bedeutet, dass dieses separat als Empfänger in einer eigenene XML-Datei zu benennen ist.--><!--eNoVA: Erstellungszeitpunkt wurde durch den aktuellen Systemzeitpunkt ersetzt-->
-      <tns:erstellungszeitpunkt>2026-12-01T16:18:33.7840564+01:00</tns:erstellungszeitpunkt>
+      <tns:erstellungszeitpunkt>2026-12-04T15:39:59.9222729+01:00</tns:erstellungszeitpunkt>
       <tns:absender>
          <tns:informationen><!--Type.GDS.Kommunikationspartner-->
             <tns:auswahl_kommunikationspartner><!--eNoVA: Kommunikationspartner wurde durch den Wert aus sender-config.xml ersetzt-->
@@ -21,7 +21,7 @@
          <!--eNoVA: Aktenzeichen wurde durch den Wert aus dem Eingabefeld ersetzt-->
          <tns:aktenzeichen>asdf</tns:aktenzeichen>
          <!--eNoVA: Nachrichten-ID wurde durch eine von der Anwendung neu erzeugte eindeutige Nachrichten-ID ersetzt-->
-         <tns:eigeneNachrichtenID>736b708a-3e5d-4629-93f1-7733ab9bba92</tns:eigeneNachrichtenID>
+         <tns:eigeneNachrichtenID>e90a977c-8f24-4b36-b8ce-a973f5034051</tns:eigeneNachrichtenID>
          <!--TODO: Es ist zu klären, wie wir die eigene Nachrichten-ID bekommen. -->
       </tns:absender>
       <!--eNoVA: Empfängerdaten wurden aus den Daten des ursprünglichen Absenders übernommen-->
@@ -48,7 +48,7 @@
       <tns:herstellerinformation>
          <tns:nameDesProdukts>LHM-eNoVA-Generator</tns:nameDesProdukts>
          <tns:herstellerDesProdukts>Landeshauptstadt München it@M</tns:herstellerDesProdukts>
-         <tns:version>1.1.1</tns:version>
+         <tns:version>1.2.0</tns:version>
       </tns:herstellerinformation>
    </tns:nachrichtenkopf>
    <tns:grunddaten>
@@ -192,22 +192,25 @@
                <tns:beteiligtennummer>4</tns:beteiligtennummer>
                <tns:auswahl_beteiligter>
                   <tns:natuerlichePerson>
-                     <tns:vollerName>
-                        <tns:vorname>Rupert</tns:vorname>
-                        <tns:nachname>Späth</tns:nachname>
+                     <tns:vollerName><!-- Type.GDS.NameNatuerlichePerson -->
+                        <tns:vorname>Antonia</tns:vorname>
+                        <tns:nachname>Allenthaler</tns:nachname>
                      </tns:vollerName>
-                     <tns:anschrift>
-                        <tns:anschriftstyp listVersionID="3.0">
+                     <tns:anschrift><!-- 003='Dienst-/Geschäftsadresse' -->
+                        <tns:anschriftstyp listVersionID="3.0"><!--https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.anschriftstyp -->
                            <code>003</code>
                         </tns:anschriftstyp>
-                        <tns:anschriftenzusatz>Landeshauptstadt München, it@M</tns:anschriftenzusatz>
-                        <tns:ort>München</tns:ort>
+                        <tns:anschriftenzusatz>Gemeinde Hinterhugeldapfing, Abteilung 3</tns:anschriftenzusatz>
+                        <tns:strasse>Hauptstrasse</tns:strasse>
+                        <tns:hausnummer>2</tns:hausnummer>
+                        <tns:postleitzahl>98776</tns:postleitzahl>
+                        <tns:ort>Hinterhugeldapfing</tns:ort>
                      </tns:anschrift>
-                     <tns:telekommunikation>
-                        <tns:telekommunikationsart listVersionID="2.3">
+                     <tns:telekommunikation><!-- 001='E-Mail' -->
+                        <tns:telekommunikationsart listVersionID="2.3"><!--https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.telekommunikationsart -->
                            <code>001</code>
                         </tns:telekommunikationsart>
-                        <tns:verbindung>enova-editor@muenchen.de</tns:verbindung>
+                        <tns:verbindung>vorkaufsrecht@hinterhugeldapfing.de</tns:verbindung>
                      </tns:telekommunikation>
                   </tns:natuerlichePerson>
                </tns:auswahl_beteiligter>
@@ -357,7 +360,7 @@
                   <tns:art listVersionID="1.0">
                      <code>001</code>
                   </tns:art>
-                  <tns:belastung/>
+                  <tns:belastung>3</tns:belastung>
                </tns:erbbaurecht>
             </tns:auswahl_buchungsstelle>
          </tns:buchungsstelle>
@@ -397,8 +400,10 @@
                         <tns:anteilSonstiges>17 Quadratmeter</tns:anteilSonstiges>
                      </tns:auswahl_anteil>
                   </tns:anteil>
-                  <tns:herrschendeBuchungsstelle/>
-                  <tns:dienendeBuchungsstelle/>
+                  <tns:herrschendeBuchungsstelle>3</tns:herrschendeBuchungsstelle>
+                  <!--vermutlich Verweis auf eine ID -->
+                  <tns:dienendeBuchungsstelle>3</tns:dienendeBuchungsstelle>
+                  <!--vermutlich Verweis auf eine ID -->
                </tns:miteigentumP3GBO>
             </tns:auswahl_buchungsstelle>
          </tns:buchungsstelle>
@@ -444,8 +449,8 @@
       </tns:beschreibungDesBetroffenenRechts>
       <tns:beschreibungDesBetroffenenRechts>
          <tns:buchungsstelle>
-            <tns:lfdNummer>4</tns:lfdNummer>
-            <!--Diese Nummer ist optional, wird nirgends referenziert und muss anscheinend auch nicht fortlaufend, beginnnend mit 1 sein. Sinn? -->
+            <tns:lfdNummer>9</tns:lfdNummer>
+            <!--Diese Nummer ist optional und muss anscheinend auch nicht fortlaufend, beginnnend mit 1 sein. Möglicherweise referenziert von erbbaurecht und miteigentumP3GBO-->
             <tns:auswahl_buchungsstelle>
                <tns:grundstueck>
                   <tns:flurstuecke>
