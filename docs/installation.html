@@ -146,12 +146,14 @@
 eNoVA-editor/
 ├── app/
 ├── codelists/
+├── fonts/
 ├── Input.htm
 ├── Output.htm
 ├── sender-config.xml
 ├── caseworkers.xml
 ├── decision-config.xml
 ├── xml-output-config.xml
+├── preview-config.xml
 ├── codelists.properties
 ├── help-config.properties
 ├── answer-transform.xsl
@@ -326,6 +328,40 @@ eNoVA-editor/
 		Näheres dazu siehe: <a href="https://github.com/it-at-m/eNoVa-Editor/issues/16">https://github.com/it-at-m/eNoVa-Editor/issues/16</a>
 	</p>
 
+    <h3>Vorschauen (HTML und PDF)</h3>
+
+    <p>
+        Beim Öffnen einer Nachricht und beim Erzeugen der Antwort schreibt der
+        eNoVA-Editor eine HTML-Vorschau und ein PDF/A mit gleichem Namen. In der
+        Datei <code>preview-config.xml</code> wird für jede der vier Dateien
+        festgelegt, wo sie gespeichert wird (<code>storage</code>) und ob sie
+        danach angezeigt wird (<code>show</code>).
+    </p>
+
+    <ul>
+        <li><code>input-folder</code> – im Ordner der geöffneten XML-Datei (Standard)</li>
+        <li><code>temp</code> – im Temp-Ordner des Benutzers; aufgeräumt wird er vom System, nicht vom Editor</li>
+        <li><code>none</code> – keine Speicherung. Eine HTML-Vorschau wird nur vorübergehend erzeugt und danach gelöscht; ein PDF wird nicht erzeugt und kann daher nicht angezeigt werden</li>
+    </ul>
+
+    <p>
+        Standard: alle Dateien im Ordner der XML-Datei, alle werden angezeigt.
+        Das PDF öffnet sich mit dem Programm, das auf dem Arbeitsplatz für PDF-Dateien eingetragen ist.
+    </p>
+
+    <pre>
+&lt;previews&gt;
+    &lt;input&gt;
+        &lt;html storage="input-folder" show="true"/&gt;
+        &lt;pdf storage="input-folder" show="true"/&gt;
+    &lt;/input&gt;
+    &lt;answer&gt;
+        &lt;html storage="input-folder" show="true"/&gt;
+        &lt;pdf storage="input-folder" show="true"/&gt;
+    &lt;/answer&gt;
+&lt;/previews&gt;
+    </pre>
+
 
     <h2>7. Anpassbare Dateien</h2>
 
@@ -345,7 +381,7 @@ eNoVA-editor/
     </ul>
 
     <p>
-        Änderungen an diesen Dateien betreffen die Darstellung im Browser.
+        Änderungen an diesen Dateien betreffen die Darstellung im Browser und im PDF.
         Die eigentliche XJustiz-Antwort-XML wird dadurch nicht direkt definiert.
     </p>
 	
@@ -474,6 +510,14 @@ technischer Code → sichtbare Bezeichnung
     </p>
 
 
+    <h3><code>fonts/</code></h3>
+
+    <p>
+        Enthält die Schriften, die in die PDF-Dateien eingebettet werden
+        (DejaVu Sans, Lizenz in <code>LICENSE-DejaVu.txt</code>).
+    </p>
+
+
     <h3><code>answer-transform.xsl</code></h3>
 
     <p>
@@ -578,6 +622,7 @@ XJustiz-Antwort-XML
         <code>caseworkers.xml</code>,
         <code>decision-config.xml</code>,
         <code>xml-output-config.xml</code>,
+        <code>preview-config.xml</code>,
         <code>Input.htm</code> oder
         <code>Output.htm</code>
         administrativ geändert werden, hat das nicht durch die Sachbearbeiter zu erfolgen, sondern durch die zentrale IT, die die entsprechenden Rechte hat.

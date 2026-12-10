@@ -13,11 +13,14 @@ import de.muenchen.enovaeditor.config.caseworker.CaseworkerEntry;
 import de.muenchen.enovaeditor.config.decision.DecisionConfigLoader;
 import de.muenchen.enovaeditor.config.manufacturer.ManufacturerInfo;
 import de.muenchen.enovaeditor.config.manufacturer.ManufacturerInfoLoader;
+import de.muenchen.enovaeditor.config.preview.PreviewConfig;
+import de.muenchen.enovaeditor.config.preview.PreviewConfigLoader;
 import de.muenchen.enovaeditor.config.state.EditorStateStore;
 import de.muenchen.enovaeditor.error.AppException;
 import de.muenchen.enovaeditor.error.ErrorDetail;
 import de.muenchen.enovaeditor.error.ProblemDialog;
 import de.muenchen.enovaeditor.help.HelpLink;
+import de.muenchen.enovaeditor.pdf.PdfWriter;
 import de.muenchen.enovaeditor.template.HtmlWriter;
 import de.muenchen.enovaeditor.template.TemplateLoader;
 import de.muenchen.enovaeditor.template.TemplateSource;
@@ -68,6 +71,8 @@ public class MainController {
     private final TemplateLoader templateLoader = new TemplateLoader();
     private final XPathTemplateRenderer templateRenderer = new XPathTemplateRenderer();
     private final HtmlWriter htmlWriter = new HtmlWriter();
+    private final PdfWriter pdfWriter = new PdfWriter();
+    private final PreviewConfigLoader previewConfigLoader = new PreviewConfigLoader();
     private final AnswerTransformer answerTransformer = new AnswerTransformer();
     private final XmlWriter xmlWriter = new XmlWriter();
     private final CaseworkerConfigLoader caseworkerConfigLoader = new CaseworkerConfigLoader();
@@ -87,6 +92,8 @@ public class MainController {
     private Path lastXmlDirectory;
     private Path caseworkersFile;
     private boolean caseworkersFromInstallationDirectory;
+    private PreviewConfig previewConfig;
+    private Path sessionTempDirectory;
     private String senderName;
     private Map<String, List<String>> allowedDecisionsByRequestCode = Map.of();
     private Map<String, String> requestLabelsByCode = Map.of();
@@ -153,6 +160,7 @@ public class MainController {
         loadRequestLabels();
         HelpLink.configure(helpLink);
         lastXmlDirectory = editorStateStore.loadLastXmlDirectory();
+        previewConfig = previewConfigLoader.load();
     }
 
     @FXML
@@ -188,6 +196,7 @@ public class MainController {
         openedXmlPath = null;
 
         Path outputHtml = null;
+        Path outputHtmlPath = null;
 
         try {
             Document document = xmlLoader.load(selectedFile);
@@ -202,15 +211,9 @@ public class MainController {
 
             String renderedHtml = templateRenderer.render(inputTemplate, document);
 
-            Path outputHtmlPath = OutputPathUtil.createOutputPath(selectedXmlPath, ".htm");
+            outputHtmlPath = OutputPathUtil.createOutputPath(selectedXmlPath, ".htm");
 
-            outputHtml = htmlWriter.write(renderedHtml, outputHtmlPath);
-
-            openHtmlInBrowser(
-                    outputHtml,
-                    "Die HTML-Vorschau wurde gespeichert. Öffnen Sie die HTML-Datei bei Bedarf manuell.",
-                    List.of(new ErrorDetail("HTML-Datei", outputHtml.toString()))
-            );
+            outputHtml = writeHtmlPreview(renderedHtml, outputHtmlPath, previewConfig.input());
 
             createDecisionFields(requests);
 
@@ -232,7 +235,9 @@ public class MainController {
             List<ErrorDetail> context = new ArrayList<>();
             context.add(new ErrorDetail("Ausgewählte Datei", selectedXmlPath.toString()));
 
-            if (outputHtml != null) {
+            if (outputHtml != null && previewConfig.input().html().storage() == PreviewConfig.Storage.NONE) {
+                deleteTemporaryHtml(outputHtml);
+            } else if (outputHtml != null) {
                 context.add(new ErrorDetail("Gespeicherte HTML-Datei", outputHtml.toString()));
             }
 
@@ -244,6 +249,18 @@ public class MainController {
                     context
             );
             return;
+        }
+
+        // Erst wenn die Nachricht im Formular steht, damit eine PDF-Warnung nicht wie ein Abbruch wirkt.
+        if (outputHtml != null) {
+            finishPreview(
+                    outputHtml,
+                    outputHtmlPath,
+                    previewConfig.input(),
+                    "Eingangsvorschau gespeichert – PDF fehlgeschlagen",
+                    "Die Vorschau wurde gespeichert. Öffnen Sie die Datei bei Bedarf manuell.",
+                    new ArrayList<>()
+            );
         }
     }
 
@@ -289,7 +306,7 @@ public class MainController {
 
             String renderedOutputHtml = templateRenderer.render(outputTemplate, answerDocument);
 
-            outputHtml = htmlWriter.write(renderedOutputHtml, outputPaths.htmlPath());
+            outputHtml = writeHtmlPreview(renderedOutputHtml, outputPaths.htmlPath(), previewConfig.answer());
         } catch (Exception exception) {
             ProblemDialog.show(
                     Alert.AlertType.WARNING,
@@ -301,13 +318,17 @@ public class MainController {
             return;
         }
 
-        openHtmlInBrowser(
+        if (outputHtml == null) {
+            return;
+        }
+
+        finishPreview(
                 outputHtml,
-                "Antwort-XML und HTML-Ansicht wurden gespeichert. Öffnen Sie die HTML-Datei bei Bedarf manuell.",
-                List.of(
-                        new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString()),
-                        new ErrorDetail("HTML-Datei", outputHtml.toString())
-                )
+                outputPaths.htmlPath(),
+                previewConfig.answer(),
+                "Antwort gespeichert – PDF fehlgeschlagen",
+                "Die Antwort-XML und die Vorschau wurden gespeichert. Öffnen Sie die Datei bei Bedarf manuell.",
+                new ArrayList<>(List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString())))
         );
     }
 
@@ -1099,18 +1120,133 @@ public class MainController {
     private record DecisionRow(String requestCode, ComboBox<CodelistEntry> decisionComboBox) {
     }
 
-    private void openHtmlInBrowser(
-            Path htmlPath,
+    private Path writeHtmlPreview(String html, Path defaultHtmlPath, PreviewConfig.View view) throws AppException {
+
+        if (!view.needsHtmlFile()) {
+            return null;
+        }
+
+        Path directory = previewDirectory(defaultHtmlPath, view.html().storage());
+
+        return htmlWriter.write(html, directory.resolve(defaultHtmlPath.getFileName()));
+    }
+
+    private Path previewDirectory(Path defaultPath, PreviewConfig.Storage storage) throws AppException {
+
+        if (storage == PreviewConfig.Storage.INPUT_FOLDER) {
+            return defaultPath.toAbsolutePath().getParent();
+        }
+
+        if (sessionTempDirectory == null) {
+            Path tempDirectory = ApplicationPaths.getTempDirectory();
+
+            try {
+                // Eigener Ordner je Sitzung: unter POSIX nur für den Besitzer lesbar.
+                sessionTempDirectory = Files.createTempDirectory(tempDirectory, "eNoVA-Editor-");
+            } catch (IOException e) {
+                throw new AppException(
+                        "Der Temp-Ordner konnte nicht angelegt werden.",
+                        List.of(new ErrorDetail("Temp-Ordner", tempDirectory.toString())),
+                        e
+                );
+            }
+        }
+
+        return sessionTempDirectory;
+    }
+
+    private void finishPreview(
+            Path htmlFile,
+            Path defaultHtmlPath,
+            PreviewConfig.View view,
+            String pdfFailureTitle,
+            String workflowHint,
+            List<ErrorDetail> savedFiles
+    ) {
+        if (view.html().storage() != PreviewConfig.Storage.NONE) {
+            savedFiles.add(new ErrorDetail("HTML-Datei", htmlFile.toString()));
+        }
+
+        Path pdfFile = null;
+
+        try {
+            if (view.pdf().storage() != PreviewConfig.Storage.NONE) {
+                pdfFile = writePdfPreview(htmlFile, defaultHtmlPath, view, pdfFailureTitle, savedFiles);
+            }
+        } finally {
+            if (view.html().storage() == PreviewConfig.Storage.NONE) {
+                if (view.html().show()) {
+                    htmlFile.toFile().deleteOnExit();
+                } else {
+                    deleteTemporaryHtml(htmlFile);
+                }
+            }
+        }
+
+        if (view.html().show()) {
+            openPreview(htmlFile, workflowHint, List.copyOf(savedFiles));
+        }
+
+        if (view.pdf().show() && pdfFile != null) {
+            openPreview(pdfFile, workflowHint, List.copyOf(savedFiles));
+        }
+    }
+
+    private Path writePdfPreview(
+            Path htmlFile,
+            Path defaultHtmlPath,
+            PreviewConfig.View view,
+            String failureTitle,
+            List<ErrorDetail> savedFiles
+    ) {
+        try {
+            String htmlName = defaultHtmlPath.getFileName().toString();
+            String pdfName = htmlName.substring(0, htmlName.lastIndexOf('.')) + ".pdf";
+            Path pdfFile = previewDirectory(defaultHtmlPath, view.pdf().storage()).resolve(pdfName);
+
+            pdfWriter.write(htmlFile, pdfFile);
+            savedFiles.add(new ErrorDetail("PDF-Datei", pdfFile.toString()));
+
+            return pdfFile;
+        } catch (AppException exception) {
+            ProblemDialog.show(
+                    Alert.AlertType.WARNING,
+                    failureTitle,
+                    "Die übrigen Dateien wurden gespeichert. Das PDF konnte nicht erstellt werden.",
+                    exception,
+                    List.copyOf(savedFiles)
+            );
+            return null;
+        }
+    }
+
+    private void deleteTemporaryHtml(Path htmlFile) {
+        try {
+            Files.deleteIfExists(htmlFile);
+        } catch (IOException e) {
+            // Bleibt sie gesperrt, wird sie spätestens beim Beenden gelöscht.
+            htmlFile.toFile().deleteOnExit();
+        }
+    }
+
+    private void openPreview(
+            Path file,
             String workflowHint,
             List<ErrorDetail> successfulResults
     ) {
+        boolean pdf = file.getFileName().toString().endsWith(".pdf");
+
         CompletableFuture.runAsync(() -> {
             try {
-                browserOpener.open(htmlPath);
+                if (pdf) {
+                    browserOpener.openFile(file);
+                } else {
+                    browserOpener.open(file);
+                }
             } catch (Exception exception) {
                 Platform.runLater(() -> ProblemDialog.show(
                         Alert.AlertType.WARNING,
-                        "Browser konnte nicht geöffnet werden",
+                        pdf ? "PDF konnte nicht angezeigt werden" : "Browser konnte nicht geöffnet werden",
                         workflowHint,
                         exception,
                         successfulResults
