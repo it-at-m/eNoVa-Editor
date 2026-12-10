@@ -47,6 +47,7 @@ import org.w3c.dom.Node;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -195,6 +196,7 @@ public class MainController {
         openedDocument.set(null);
         openedXmlPath = null;
 
+        String renderedHtml = null;
         Path outputHtml = null;
         Path outputHtmlPath = null;
 
@@ -209,7 +211,7 @@ public class MainController {
 
             TemplateSource inputTemplate = templateLoader.loadInputTemplate();
 
-            String renderedHtml = templateRenderer.render(inputTemplate, document);
+            renderedHtml = templateRenderer.render(inputTemplate, document);
 
             outputHtmlPath = OutputPathUtil.createOutputPath(selectedXmlPath, ".htm");
 
@@ -235,9 +237,7 @@ public class MainController {
             List<ErrorDetail> context = new ArrayList<>();
             context.add(new ErrorDetail("Ausgewählte Datei", selectedXmlPath.toString()));
 
-            if (outputHtml != null && previewConfig.input().html().storage() == PreviewConfig.Storage.NONE) {
-                deleteTemporaryHtml(outputHtml);
-            } else if (outputHtml != null) {
+            if (outputHtml != null) {
                 context.add(new ErrorDetail("Gespeicherte HTML-Datei", outputHtml.toString()));
             }
 
@@ -252,16 +252,15 @@ public class MainController {
         }
 
         // Erst wenn die Nachricht im Formular steht, damit eine PDF-Warnung nicht wie ein Abbruch wirkt.
-        if (outputHtml != null) {
-            finishPreview(
-                    outputHtml,
-                    outputHtmlPath,
-                    previewConfig.input(),
-                    "Eingangsvorschau gespeichert – PDF fehlgeschlagen",
-                    "Die Vorschau wurde gespeichert. Öffnen Sie die Datei bei Bedarf manuell.",
-                    new ArrayList<>()
-            );
-        }
+        finishPreview(
+                renderedHtml,
+                outputHtml,
+                outputHtmlPath,
+                previewConfig.input(),
+                "Eingangsvorschau gespeichert – PDF fehlgeschlagen",
+                "Die Vorschau wurde gespeichert. Öffnen Sie die Datei bei Bedarf manuell.",
+                new ArrayList<>()
+        );
     }
 
     @FXML
@@ -299,12 +298,13 @@ public class MainController {
             return;
         }
 
+        String renderedOutputHtml;
         Path outputHtml;
 
         try {
             TemplateSource outputTemplate = templateLoader.loadOutputTemplate();
 
-            String renderedOutputHtml = templateRenderer.render(outputTemplate, answerDocument);
+            renderedOutputHtml = templateRenderer.render(outputTemplate, answerDocument);
 
             outputHtml = writeHtmlPreview(renderedOutputHtml, outputPaths.htmlPath(), previewConfig.answer());
         } catch (Exception exception) {
@@ -318,11 +318,8 @@ public class MainController {
             return;
         }
 
-        if (outputHtml == null) {
-            return;
-        }
-
         finishPreview(
+                renderedOutputHtml,
                 outputHtml,
                 outputPaths.htmlPath(),
                 previewConfig.answer(),
@@ -1122,7 +1119,8 @@ public class MainController {
 
     private Path writeHtmlPreview(String html, Path defaultHtmlPath, PreviewConfig.View view) throws AppException {
 
-        if (!view.needsHtmlFile()) {
+        // Eine nur vorübergehende HTML-Datei entsteht erst in finishPreview: Scheitert sie, ist das nur eine Warnung.
+        if (view.html().storage() == PreviewConfig.Storage.NONE) {
             return null;
         }
 
@@ -1131,13 +1129,38 @@ public class MainController {
         return htmlWriter.write(html, directory.resolve(defaultHtmlPath.getFileName()));
     }
 
+    private Path writeTemporaryHtml(String html, Path defaultHtmlPath, List<ErrorDetail> savedFiles) {
+        Path htmlFile = null;
+
+        try {
+            htmlFile = previewDirectory(defaultHtmlPath, PreviewConfig.Storage.NONE).resolve(defaultHtmlPath.getFileName());
+
+            return htmlWriter.write(html, htmlFile);
+        } catch (AppException exception) {
+            // Eine angefangene Datei entfernen, eine schon vorhandene nicht.
+            if (htmlFile != null && !(exception.getCause() instanceof FileAlreadyExistsException)) {
+                deleteTemporaryHtml(htmlFile);
+            }
+
+            ProblemDialog.show(
+                    Alert.AlertType.WARNING,
+                    "Vorschau konnte nicht erstellt werden",
+                    "Die HTML-Datei für die Vorschau konnte im Temp-Ordner nicht angelegt werden.",
+                    exception,
+                    List.copyOf(savedFiles)
+            );
+            return null;
+        }
+    }
+
     private Path previewDirectory(Path defaultPath, PreviewConfig.Storage storage) throws AppException {
 
         if (storage == PreviewConfig.Storage.INPUT_FOLDER) {
             return defaultPath.toAbsolutePath().getParent();
         }
 
-        if (sessionTempDirectory == null) {
+        // Neu anlegen, falls das System den Ordner während der Sitzung aufgeräumt hat.
+        if (sessionTempDirectory == null || !Files.isDirectory(sessionTempDirectory)) {
             Path tempDirectory = ApplicationPaths.getTempDirectory();
 
             try {
@@ -1156,14 +1179,27 @@ public class MainController {
     }
 
     private void finishPreview(
-            Path htmlFile,
+            String html,
+            Path savedHtmlFile,
             Path defaultHtmlPath,
             PreviewConfig.View view,
             String pdfFailureTitle,
             String workflowHint,
             List<ErrorDetail> savedFiles
     ) {
-        if (view.html().storage() != PreviewConfig.Storage.NONE) {
+        if (!view.needsHtmlFile()) {
+            return;
+        }
+
+        Path htmlFile = savedHtmlFile;
+
+        if (htmlFile == null) {
+            htmlFile = writeTemporaryHtml(html, defaultHtmlPath, savedFiles);
+
+            if (htmlFile == null) {
+                return;
+            }
+        } else {
             savedFiles.add(new ErrorDetail("HTML-Datei", htmlFile.toString()));
         }
 
