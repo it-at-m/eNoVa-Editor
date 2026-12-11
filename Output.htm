@@ -163,6 +163,10 @@
 	.grundbuchblatt-block {
 		margin-bottom: 8px;
 	}
+
+	.grundstuecksart-item:not(:last-child)::after {
+		content: ", ";
+	}
 	
 	.andere_buchungsstelle {
         margin-top: 10px;
@@ -540,14 +544,16 @@
 			{{xpath:tns:anschrift/tns:ort}}	
 		  </div>  
 		  
-		  <div>
-			{{#each xpath:tns:weitereAngabenZumGrundstueck/tns:grundstuecksart}}
-				<span class="label">Grundstücksart:</span>
-			{{/each}}
-			{{#each xpath:tns:weitereAngabenZumGrundstueck/tns:grundstuecksart}}
-				{{codelist:grundstuecksart xpath:code}}
-			{{/each}} 
-		  </div>  
+		  {{#each xpath:(tns:weitereAngabenZumGrundstueck[tns:grundstuecksart])[1]}}
+			<div>
+			  <span class="label">Grundstücksart:</span>
+			  <span>
+				{{#each xpath:../tns:weitereAngabenZumGrundstueck/tns:grundstuecksart}}
+				  <span class="grundstuecksart-item">{{codelist:grundstuecksart xpath:code}}</span>
+				{{/each}}
+			  </span>
+			</div>
+		  {{/each}}
 		</div>
 
 	</div>

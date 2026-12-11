@@ -335,6 +335,11 @@
 					<code>003</code>
 				</tns:grundstuecksart>
 			</tns:weitereAngabenZumGrundstueck>
+			<tns:weitereAngabenZumGrundstueck>
+				<tns:grundstuecksart listVersionID="1.1">
+					<code>002</code>
+				</tns:grundstuecksart>
+			</tns:weitereAngabenZumGrundstueck>
 			<tns:grundbuchart listVersionID="1.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:dabag.grundbuchart -->
 				<code>009</code><!--009='Grundstücksgrundbuch'-->
 			</tns:grundbuchart>
