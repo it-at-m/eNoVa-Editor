@@ -146,12 +146,14 @@
 eNoVA-editor/
 ├── app/
 ├── codelists/
+├── fonts/
 ├── Input.htm
 ├── Output.htm
 ├── sender-config.xml
 ├── caseworkers.xml
 ├── decision-config.xml
 ├── xml-output-config.xml
+├── preview-config.xml
 ├── codelists.properties
 ├── help-config.properties
 ├── answer-transform.xsl
@@ -301,7 +303,42 @@ eNoVA-editor/
         <li><code>CR</code> – Carriage Return</li>
         <li><code>NONE</code> – line breaks are removed</li>
     </ul>
-	
+
+
+    <h3>Previews (HTML and PDF)</h3>
+
+    <p>
+        When a message is opened and when the answer is generated, the eNoVA
+        Editor writes an HTML preview and a PDF/A with the same name. The file
+        <code>preview-config.xml</code> defines for each of the four files where
+        it is saved (<code>storage</code>) and whether it is shown afterwards
+        (<code>show</code>).
+    </p>
+
+    <ul>
+        <li><code>input-folder</code> – in the folder of the opened XML file (default)</li>
+        <li><code>temp</code> – in the user's temp folder; the system cleans it up, not the editor</li>
+        <li><code>none</code> – not saved. An HTML preview is only created temporarily and deleted afterwards; a PDF is not created and therefore cannot be shown</li>
+    </ul>
+
+    <p>
+        Default: all files in the folder of the XML file, all of them shown.
+        The PDF opens with the program registered for PDF files on the workstation.
+    </p>
+
+    <pre>
+&lt;previews&gt;
+    &lt;input&gt;
+        &lt;html storage="input-folder" show="true"/&gt;
+        &lt;pdf storage="input-folder" show="true"/&gt;
+    &lt;/input&gt;
+    &lt;answer&gt;
+        &lt;html storage="input-folder" show="true"/&gt;
+        &lt;pdf storage="input-folder" show="true"/&gt;
+    &lt;/answer&gt;
+&lt;/previews&gt;
+    </pre>
+
 
     <h2>7. Customizable files</h2>
 
@@ -321,7 +358,7 @@ eNoVA-editor/
     </ul>
 
     <p>
-        Changes to these files affect the representation in the browser.
+        Changes to these files affect the representation in the browser and in the PDF.
         They do not directly define the generated XJustiz response XML.
     </p>
 
@@ -547,6 +584,7 @@ XJustiz response XML
         <code>caseworkers.xml</code>,
         <code>decision-config.xml</code>,
         <code>xml-output-config.xml</code>,
+        <code>preview-config.xml</code>,
         <code>Input.htm</code> or
         <code>Output.htm</code>
         need to be changed, it should be done by the central IT, who has administrative access.

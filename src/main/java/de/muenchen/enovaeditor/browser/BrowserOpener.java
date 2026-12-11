@@ -24,6 +24,52 @@ public class BrowserOpener {
                 "Die Seite konnte nicht im Standardbrowser geöffnet werden.");
     }
 
+    public void openFile(Path file) throws AppException {
+        Path absolutePath = file.toAbsolutePath().normalize();
+        List<ErrorDetail> details = List.of(new ErrorDetail("Datei", absolutePath.toString()));
+
+        if (!Desktop.isDesktopSupported()) {
+            throw new AppException(
+                    "Das Öffnen von Dateien wird auf diesem System nicht unterstützt.",
+                    details
+            );
+        }
+
+        try {
+            Desktop desktop = Desktop.getDesktop();
+
+            if (!desktop.isSupported(Desktop.Action.OPEN)) {
+                throw new AppException(
+                        "Auf diesem System kann kein Programm zum Anzeigen der Datei geöffnet werden.",
+                        details
+                );
+            }
+
+            desktop.open(absolutePath.toFile());
+
+        } catch (AppException e) {
+            throw e;
+        } catch (IOException e) {
+            throw new AppException(
+                    "Die Datei konnte nicht mit dem zugeordneten Programm geöffnet werden.",
+                    details,
+                    e
+            );
+        } catch (SecurityException e) {
+            throw new AppException(
+                    "Der Zugriff auf das zugeordnete Programm wurde verweigert.",
+                    details,
+                    e
+            );
+        } catch (UnsupportedOperationException | IllegalArgumentException e) {
+            throw new AppException(
+                    "Auf diesem System kann kein Programm zum Anzeigen der Datei geöffnet werden.",
+                    details,
+                    e
+            );
+        }
+    }
+
     private URI toBrowserUri(URI uri) {
 
         if (!"file".equalsIgnoreCase(uri.getScheme())) {

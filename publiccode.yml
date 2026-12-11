@@ -36,7 +36,7 @@ description:
     shortDescription: "Tool for municipalities to read and answer digital pre-emption right requests"
     longDescription: "German local government desktop application to process XJustiz.eNoVA.2900003 files regarding pre-emption rights from notaries, mandatory from January 2027."
 legal:
-  license: MIT-open-group
+  license: LGPL-2.1-only
   repoOwner: "Landeshauptstadt München"
 maintenance:
   type: community

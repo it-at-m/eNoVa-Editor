@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<previews>
+    <!--
+        Vorschaudateien zur eingegangenen Nachricht (input) und zur Antwort (answer).
+        storage: input-folder (Ordner der geöffneten XML-Datei), temp (Temp-Ordner), none (keine Speicherung)
+        show: true (nach dem Erzeugen anzeigen) oder false
+        Eine HTML-Datei mit none wird nur vorübergehend im Temp-Ordner erzeugt und danach gelöscht.
+        Ein PDF mit none wird nicht erzeugt und kann daher nicht angezeigt werden.
+    -->
+    <input>
+        <html storage="input-folder" show="true"/>
+        <pdf storage="input-folder" show="true"/>
+    </input>
+    <answer>
+        <html storage="input-folder" show="true"/>
+        <pdf storage="input-folder" show="true"/>
+    </answer>
+</previews>
