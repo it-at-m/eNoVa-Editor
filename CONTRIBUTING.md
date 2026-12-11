@@ -39,7 +39,7 @@ Pull Requests müssen:
 - die vorgenommenen Änderungen verständlich beschreiben,
 - angemessen überprüft und getestet sein,
 - bekannte Einschränkungen transparent machen,
-- mit der [MIT-Lizenz des Projekts](LICENSE) vereinbar sein.
+- mit der [Lizenz des Projekts](LICENSE) vereinbar sein.
 
 Die Einführung zusätzlicher Bibliotheken ist vorab abzustimmen. Deren
 Lizenzbedingungen sowie die Lizenzbedingungen übernommener fremder Inhalte sind
@@ -85,7 +85,7 @@ Pull requests must:
 - clearly describe the changes made,
 - be adequately verified and tested,
 - disclose known limitations,
-- be compatible with the [project's MIT license](LICENSE).
+- be compatible with the [project's license](LICENSE).
 
 The introduction of additional libraries must be agreed upon in advance. Their
 license terms and those of any third-party content incorporated into the
