@@ -167,6 +167,13 @@
 	.grundstuecksart-item:not(:last-child)::after {
 		content: ", ";
 	}
+
+	.gegenleistung-block {
+		margin-bottom: 12px;
+		padding: 10px 12px;
+		background: #f3f6f9;
+		border-radius: 3px;
+	}
 	
 	.andere_buchungsstelle {
         margin-top: 10px;
@@ -562,6 +569,29 @@
 				</span>
 		   {{/each}}
 	{{/each}} 
+
+	{{#each xpath:(//tns:fachdaten/tns:gegenleistung)[1]}}
+		<h3>Gegenleistung:</h3>
+	{{/each}}
+
+	{{#each xpath://tns:fachdaten/tns:gegenleistung}}
+		<div class="gegenleistung-block">
+		  {{#each xpath:tns:artDerGegenleistung/code}}
+			<div><span class="label">Art der Gegenleistung (Code):</span>{{xpath:.}}</div>
+		  {{/each}}
+
+		  {{#each xpath:tns:freitext}}
+			<div><span class="label">Beschreibung:</span>{{xpath:.}}</div>
+		  {{/each}}
+
+		  {{#each xpath:tns:betrag/tns:zahl}}
+			<div>
+			  <span class="label">Betrag:</span>
+			  {{xpath:concat(normalize-space(.), ' ', (../tns:auswahl_waehrung/tns:waehrung/code | ../tns:auswahl_waehrung/tns:historischeWaehrung | ../tns:auswahl_waehrung/tns:elektronischeWaehrung))}}
+			</div>
+		  {{/each}}
+		</div>
+	{{/each}}
 	
 	{{#each xpath:(//tns:beteiligung[
     tns:rolle/tns:rollenbezeichnung/code='057'

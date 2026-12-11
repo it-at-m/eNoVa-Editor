@@ -529,6 +529,17 @@
          </tns:art>
          <tns:freitext>Teilungserklärung / Teilungsvertrag nach WEG</tns:freitext>
       </tns:artDesRechtsgeschaefts>
+      <tns:gegenleistung>
+         <tns:freitext>Kaufpreis</tns:freitext>
+         <tns:betrag>
+            <tns:zahl>450000</tns:zahl>
+            <tns:auswahl_waehrung>
+               <tns:waehrung listVersionID="1.0">
+                  <code>EUR</code>
+               </tns:waehrung>
+            </tns:auswahl_waehrung>
+         </tns:betrag>
+      </tns:gegenleistung>
       <!-- <tns:erwerber_veraeusserer> wird anscheinend im normalen Verkehr nicht benötigt, da im Grunddatensatz bereits Erwerber und Veräußerer genannt werden. Der Sinn von <tns:erwerber_veraeusserer> scheint darin zu bestehen, wenn es mehrere Erwerber und/oder Veräußerer gibt die jeweiligen Anteile genannt werden können. Selbiges gilt bei Teilverkäufen. -->
    </tns:fachdaten>
 </tns:nachricht.enova.entscheidung.2900003>
