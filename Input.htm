@@ -159,6 +159,10 @@
 	.wirtschaftsart-item:not(:last-child)::after {
 		content: ", ";
 	}
+
+	.grundbuchblatt-block {
+		margin-bottom: 8px;
+	}
 	
 	.andere_buchungsstelle {
         margin-top: 10px;
@@ -419,26 +423,21 @@
 
     <div class="grundstueck-block">
 
-      <div>
-		{{#each xpath:tns:bundeslandfremdesGrundbuchblatt/tns:amtsgericht}}
-			<span class="label">Amtsgericht:</span>
-		{{/each}}
-        {{xpath:tns:bundeslandfremdesGrundbuchblatt/tns:amtsgericht}}
-      </div>
+      {{#each xpath:tns:bundeslandfremdesGrundbuchblatt}}
+		<div class="grundbuchblatt-block">
+		  {{#each xpath:tns:amtsgericht}}
+			<div><span class="label">Amtsgericht:</span>{{xpath:.}}</div>
+		  {{/each}}
 
-      <div>
-		{{#each xpath:tns:bundeslandfremdesGrundbuchblatt/tns:grundbuchbezirk}}
-			<span class="label">Grundbuchbezirk:</span>
-		{{/each}}
-        {{xpath:tns:bundeslandfremdesGrundbuchblatt/tns:grundbuchbezirk}}
-      </div>
+		  {{#each xpath:tns:grundbuchbezirk}}
+			<div><span class="label">Grundbuchbezirk:</span>{{xpath:.}}</div>
+		  {{/each}}
 
-      <div>
-		{{#each xpath:tns:bundeslandfremdesGrundbuchblatt/tns:grundbuchblatt}}
-			<span class="label">Grundbuchblatt:</span>
-		{{/each}}
-        {{xpath:tns:bundeslandfremdesGrundbuchblatt/tns:grundbuchblatt}}
-      </div>
+		  {{#each xpath:tns:grundbuchblatt}}
+			<div><span class="label">Grundbuchblatt:</span>{{xpath:.}}</div>
+		  {{/each}}
+		</div>
+	  {{/each}}
 
       {{#each xpath:tns:buchungsstelle/tns:auswahl_buchungsstelle/tns:grundstueck}}
 		  <div class="flurstuecke">

@@ -446,6 +446,11 @@
             <tns:grundbuchbezirk>Obermenzing</tns:grundbuchbezirk>
             <tns:grundbuchblatt>1714</tns:grundbuchblatt>
          </tns:bundeslandfremdesGrundbuchblatt>
+         <tns:bundeslandfremdesGrundbuchblatt>
+            <tns:amtsgericht>Augsburg</tns:amtsgericht>
+            <tns:grundbuchbezirk>Innenstadt</tns:grundbuchbezirk>
+            <tns:grundbuchblatt>2789</tns:grundbuchblatt>
+         </tns:bundeslandfremdesGrundbuchblatt>
       </tns:beschreibungDesBetroffenenRechts>
       <tns:beschreibungDesBetroffenenRechts>
          <tns:buchungsstelle>
