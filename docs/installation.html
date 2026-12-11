@@ -226,7 +226,7 @@ eNoVA-editor/
 		Seit Version 1.1.0 gibt es zwei Möglichkeiten, die SachbearbeiterInnen zu verwalten.
 	</p>
 	
-	<h3>Speichern mehrerer Sachbearbeiter in der caseworkers.xml</h3>
+	<h3>a) Speichern mehrerer Sachbearbeiter in der caseworkers.xml</h3>
 	
 	<p>
         Die im eNoVA-Editor auswählbaren Sachbearbeiterinnen und Sachbearbeiter
@@ -239,8 +239,8 @@ eNoVA-editor/
         gepflegt, die Schaltfläche „Kontaktdaten“ wird nicht angezeigt.<br>
 		Im Installationsverzeichnis ist eine Musterdatei vorhanden, die auch Hinweise zu weiteren Konfigurationsmöglichkeiten enthällt.
     </p>
-
-	<h3>Selbständiges Verwalten der eigenen Kontaktdaten</h3>
+	
+	<h3>b) Selbständiges Verwalten der eigenen Kontaktdaten</h3>
 
     <p>
         Ist im Installationsverzeichnis keine <code>caseworkers.xml</code> vorhanden,
@@ -264,6 +264,33 @@ eNoVA-editor/
         als einen Eintrag, wird sie in <code>caseworkers.xml.ungueltig</code>
         umbenannt und der Kontakt muss über „Kontaktdaten“ neu angelegt werden.
     </p>
+
+	<h3>optional Benutzerverzeichnis ändern (fortgeschrittene Einstellung)</h3>
+	<p>
+	Sollen die eigenen Kontaktdaten an jedem Arbeitsplatz verfügbar sein, kann das Benutzerverzeichnis z. B. auf ein persönliches Netzlaufwerk gelegt werden. Dazu wird die Umgebungsvariable <code>ENOVA_USER_HOME</code> gesetzt. Der eNoVA-Editor speichert die Dateien <code>caseworkers.xml</code> (im Falle, dass es im Programmverzeichnis keine vorgegebene <code>caseworkers.xml</code> gibt) und <code>editor-state.properties</code> dann direkt in diesem Ordner (ohne Unterordner <code>eNoVA-Editor</code>) und legt ihn bei Bedarf selbst an.
+	</p>
+	
+	<p>
+		<strong>Windows, empfohlen:</strong> Umgebungsvariable für den Benutzer, per Gruppenrichtlinie (Benutzerkonfiguration → Einstellungen → Windows-Einstellungen → Umgebung) oder einmalig in der Eingabeaufforderung:
+		<pre>setx ENOVA_USER_HOME "S:\%USERNAME%\eNoVA-Editor"</pre>
+		Die Einstellung gilt für danach gestartete Programme und bleibt bei Updates erhalten.
+	
+	</p>
+	
+	<p>
+		<strong>Windows, alternativ:</strong> eine Zeile in der eNoVA-editor.cmd unter set "ENOVA_HOME=%~dp0". Sie muss nach jedem Update neu eingetragen werden.
+        <pre>set "ENOVA_USER_HOME=S:\%USERNAME%\eNoVA-Editor"</pre>
+	</p>
+	
+	<p>
+		<strong>Linux:</strong> im Profil des Benutzers (z. B. <code>~/.profile</code>) oder in der <code>eNoVA-editor.sh</code> unter <code>export ENOVA_HOME="$SCRIPT_DIR"</code>:
+		<pre>export ENOVA_USER_HOME="/pfad/zum/netzlaufwerk/eNoVA-Editor"</pre>
+	</p>
+	
+	<p>
+		Bereits angelegte Kontaktdaten werden nicht übernommen. Dazu <code>caseworkers.xml</code> (und auf Wunsch <code>editor-state.properties</code>) aus dem bisherigen Benutzerverzeichnis in den neuen Ordner kopieren.
+	</p>
+	
 
 
     <h2>5. Sachentscheidungen konfigurieren (optional)</h2>
