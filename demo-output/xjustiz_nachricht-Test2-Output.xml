@@ -328,6 +328,7 @@
                   <tns:flurstuecke><!--Achtung, dies ist ein Flurstück! Das Element ist hier mehrfach zulässig. Dies macht aber nur einen Sinn, wenn diese Flurstücke auf dem selben Grundbuchblatt notiert sind, siehe "bundeslandfremdesGrundbuchblatt" -->
                      <tns:identifikationFlurstueck>
                         <tns:gemarkungsschluessel>8694</tns:gemarkungsschluessel>
+                        <tns:flurnummer>2</tns:flurnummer>
                         <tns:flurstuecksnummer>
                            <tns:zaehler>306</tns:zaehler>
                            <!-- Auch bekannt unter 'Stammnummer'-->

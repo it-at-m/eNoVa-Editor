@@ -459,6 +459,12 @@
 				<span class="label">Gemarkung:</span>
 				{{xpath:tns:identifikationFlurstueck/tns:gemarkungsschluessel}}
 			  </div>
+			  {{#each xpath:tns:identifikationFlurstueck/tns:flurnummer}}
+				<div>
+				  <span class="label">Flurnummer:</span>
+				  {{xpath:.}}
+				</div>
+			  {{/each}}
 
 			  <div>
 				<span class="label">Flurstück:</span>
