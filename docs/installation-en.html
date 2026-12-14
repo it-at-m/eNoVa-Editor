@@ -318,7 +318,7 @@ eNoVA-editor/
     <ul>
         <li><code>input-folder</code> – in the folder of the opened XML file (default)</li>
         <li><code>temp</code> – in the user's temp folder; the system cleans it up, not the editor</li>
-        <li><code>none</code> – not saved. An HTML preview is only created temporarily and deleted afterwards; a PDF is not created and therefore cannot be shown</li>
+        <li><code>none</code> – not saved. An HTML preview is only created temporarily in the temp folder for display and deleted when the editor is closed; a PDF is not created and therefore cannot be shown</li>
     </ul>
 
     <p>
@@ -359,6 +359,7 @@ eNoVA-editor/
 
     <p>
         Changes to these files affect the representation in the browser and in the PDF.
+        The PDF always uses the DejaVu Sans font from <code>fonts/</code>, whatever font the template specifies.
         They do not directly define the generated XJustiz response XML.
     </p>
 

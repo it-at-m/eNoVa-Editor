@@ -368,7 +368,7 @@ eNoVA-editor/
     <ul>
         <li><code>input-folder</code> – im Ordner der geöffneten XML-Datei (Standard)</li>
         <li><code>temp</code> – im Temp-Ordner des Benutzers; aufgeräumt wird er vom System, nicht vom Editor</li>
-        <li><code>none</code> – keine Speicherung. Eine HTML-Vorschau wird nur vorübergehend erzeugt und danach gelöscht; ein PDF wird nicht erzeugt und kann daher nicht angezeigt werden</li>
+        <li><code>none</code> – keine Speicherung. Eine HTML-Vorschau wird nur zum Anzeigen vorübergehend im Temp-Ordner erzeugt und beim Beenden des Editors gelöscht; ein PDF wird nicht erzeugt und kann daher nicht angezeigt werden</li>
     </ul>
 
     <p>
@@ -409,6 +409,7 @@ eNoVA-editor/
 
     <p>
         Änderungen an diesen Dateien betreffen die Darstellung im Browser und im PDF.
+        Im PDF steht dabei immer die Schrift DejaVu Sans aus <code>fonts/</code>, gleich welche Schrift die Vorlage angibt.
         Die eigentliche XJustiz-Antwort-XML wird dadurch nicht direkt definiert.
     </p>
 	

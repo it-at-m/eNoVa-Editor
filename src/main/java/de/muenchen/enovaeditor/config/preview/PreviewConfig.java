@@ -22,9 +22,5 @@ public record PreviewConfig(View input, View answer) {
     }
 
     public record View(Target html, Target pdf) {
-
-        public boolean needsHtmlFile() {
-            return html.storage() != Storage.NONE || html.show() || pdf.storage() != Storage.NONE;
-        }
     }
 }

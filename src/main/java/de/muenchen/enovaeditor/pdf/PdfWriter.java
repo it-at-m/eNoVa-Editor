@@ -1,5 +1,6 @@
 package de.muenchen.enovaeditor.pdf;
 
+import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder.FSFontUseCase;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder.FontStyle;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder.PdfAConformance;
@@ -13,18 +14,15 @@ import java.awt.color.ColorSpace;
 import java.awt.color.ICC_Profile;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.EnumSet;
 import java.util.List;
 
 public class PdfWriter {
-
-    // PDF/A erlaubt nur eingebettete Schriften; DejaVu ersetzt alle Schriftnamen der Vorlagen.
-    private static final List<String> FONT_FAMILIES = List.of("Segoe UI", "Helvetica Neue", "Arial", "sans-serif");
 
     private static final List<Font> FONTS = List.of(
             new Font("fonts/DejaVuSans.ttf", 400, FontStyle.NORMAL),
@@ -33,35 +31,28 @@ public class PdfWriter {
             new Font("fonts/DejaVuSans-BoldOblique.ttf", 700, FontStyle.ITALIC)
     );
 
-    public Path write(Path htmlFile, Path pdfFile) throws AppException {
+    public Path write(String html, String baseUri, Path pdfFile) throws AppException {
 
         PdfRendererBuilder builder = new PdfRendererBuilder();
-        builder.useFastMode();
 
+        // PDF/A erlaubt nur eingebettete Schriften; DejaVu ersetzt jeden Schriftnamen der Vorlagen.
         for (Font font : FONTS) {
             Path fontFile = ApplicationFileUtil.resolveReadableFile(font.file());
 
-            for (String family : FONT_FAMILIES) {
-                builder.useFont(fontFile.toFile(), family, font.weight(), font.style(), true);
-            }
+            builder.useFont(
+                    fontFile.toFile(),
+                    "DejaVu Sans",
+                    font.weight(),
+                    font.style(),
+                    true,
+                    EnumSet.of(FSFontUseCase.FALLBACK_PRE)
+            );
         }
 
-        builder.usePdfAConformance(PdfAConformance.PDFA_2_U);
+        builder.usePdfAConformance(PdfAConformance.PDFA_2_A);
         builder.useColorProfile(ICC_Profile.getInstance(ColorSpace.CS_sRGB).getData());
 
-        try {
-            org.w3c.dom.Document document = new W3CDom().fromJsoup(
-                    Jsoup.parse(htmlFile.toFile(), StandardCharsets.UTF_8.name())
-            );
-            builder.withW3cDocument(document, htmlFile.toUri().toString());
-        } catch (IOException e) {
-            throw writeException(
-                    "Die HTML-Ansicht konnte für das PDF nicht gelesen werden.",
-                    htmlFile,
-                    pdfFile,
-                    e
-            );
-        }
+        builder.withW3cDocument(new W3CDom().fromJsoup(Jsoup.parse(html, baseUri)), baseUri);
 
         try (OutputStream out = Files.newOutputStream(pdfFile, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
             builder.toStream(out);
@@ -69,14 +60,12 @@ public class PdfWriter {
         } catch (FileAlreadyExistsException e) {
             throw writeException(
                     "Das PDF konnte nicht gespeichert werden, weil die Zieldatei bereits existiert.",
-                    htmlFile,
                     pdfFile,
                     e
             );
         } catch (AccessDeniedException e) {
             throw writeException(
                     "Das PDF konnte nicht gespeichert werden, weil die Schreibrechte fehlen.",
-                    htmlFile,
                     pdfFile,
                     e
             );
@@ -84,7 +73,6 @@ public class PdfWriter {
             deleteQuietly(pdfFile);
             throw writeException(
                     "Das PDF konnte nicht erzeugt werden.",
-                    htmlFile,
                     pdfFile,
                     e
             );
@@ -101,13 +89,10 @@ public class PdfWriter {
         }
     }
 
-    private static AppException writeException(String message, Path htmlFile, Path pdfFile, Exception cause) {
+    private static AppException writeException(String message, Path pdfFile, Exception cause) {
         return new AppException(
                 message,
-                List.of(
-                        new ErrorDetail("HTML-Datei", htmlFile.toString()),
-                        new ErrorDetail("PDF-Datei", pdfFile.toString())
-                ),
+                List.of(new ErrorDetail("PDF-Datei", pdfFile.toString())),
                 cause
         );
     }
