@@ -79,15 +79,6 @@
 								<tns:postleitzahl>10117</tns:postleitzahl>
 								<tns:ort>Berlin</tns:ort>
 							</tns:anschrift>
-							<tns:anschrift><!-- 003='Dienst-/Geschäftsadresse' -->
-								<tns:anschriftstyp listVersionID="3.0"><!--https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.anschriftstyp -->
-									<code>003</code>
-								</tns:anschriftstyp>
-								<tns:strasse>>Lustige Staße</tns:strasse>
-								<tns:hausnummer>1234a</tns:hausnummer>
-								<tns:postleitzahl>94724</tns:postleitzahl>
-								<tns:ort>Dortmund</tns:ort>
-							</tns:anschrift>
 							<tns:telekommunikation><!-- 007='Telefon' -->
 								<tns:telekommunikationsart listVersionID="2.3"><!--https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.telekommunikationsart -->
 									<code>007</code>
@@ -149,6 +140,15 @@
 								<tns:staat listVersionID="6.1"><!-- https://www.xrepository.de/details/urn:xoev-de:bund:bfj:codeliste:bfj.staat -->
 									<code>151</code><!-- 151='Österreich' -->
 								</tns:staat>
+							</tns:anschrift>
+							<tns:anschrift><!-- 003='Dienst-/Geschäftsadresse' -->
+								<tns:anschriftstyp listVersionID="3.0"><!--https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.anschriftstyp -->
+									<code>003</code>
+								</tns:anschriftstyp>
+								<tns:strasse>Lustige Staße</tns:strasse>
+								<tns:hausnummer>1234a</tns:hausnummer>
+								<tns:postleitzahl>94724</tns:postleitzahl>
+								<tns:ort>Dortmund</tns:ort>
 							</tns:anschrift>
 						</tns:ra.kanzlei>
 					</tns:auswahl_beteiligter>
