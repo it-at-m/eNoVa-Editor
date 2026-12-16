@@ -18,6 +18,7 @@ import de.muenchen.enovaeditor.error.AppException;
 import de.muenchen.enovaeditor.error.ErrorDetail;
 import de.muenchen.enovaeditor.error.ProblemDialog;
 import de.muenchen.enovaeditor.help.HelpLink;
+import de.muenchen.enovaeditor.plugin.EditorPlugins;
 import de.muenchen.enovaeditor.template.HtmlWriter;
 import de.muenchen.enovaeditor.template.TemplateLoader;
 import de.muenchen.enovaeditor.template.TemplateSource;
@@ -77,6 +78,7 @@ public class MainController {
     private final DecisionConfigLoader decisionConfigLoader = new DecisionConfigLoader();
     private final FlurstueckSplitter flurstueckSplitter = new FlurstueckSplitter();
     private final EditorStateStore editorStateStore = new EditorStateStore();
+    private final EditorPlugins plugins = new EditorPlugins();
 
     private final ObjectProperty<Document> openedDocument = new SimpleObjectProperty<>(null);
 
@@ -153,6 +155,14 @@ public class MainController {
         loadRequestLabels();
         HelpLink.configure(helpLink);
         lastXmlDirectory = editorStateStore.loadLastXmlDirectory();
+    }
+
+    public void startPlugins() {
+        plugins.start();
+    }
+
+    public void stopPlugins() {
+        plugins.stop();
     }
 
     @FXML
@@ -298,6 +308,7 @@ public class MainController {
                     exception,
                     List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString()))
             );
+            plugins.processAnswer(generateAnswer.getScene(), outputPaths.xmlPath());
             return;
         }
 
@@ -309,6 +320,7 @@ public class MainController {
                         new ErrorDetail("HTML-Datei", outputHtml.toString())
                 )
         );
+        plugins.processAnswer(generateAnswer.getScene(), outputPaths.xmlPath());
     }
 
     @FXML

@@ -13,6 +13,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>21</java.version>
         <junit.version>5.12.1</junit.version>
+        <distribution.platformModules></distribution.platformModules>
     </properties>
 
     <dependencies>
@@ -141,7 +142,10 @@
                                                 failonerror="true">
 
                                             <arg value="--add-modules"/>
-                                            <arg value="java.se,jdk.unsupported,jdk.accessibility"/>
+                                            <!-- Für Plug-ins: jdk.crypto.ec für TLS, jdk.httpserver als lokaler Rückkanal nach einer
+                                                 Anmeldung im Browser (Loopback-Redirect, RFC 8252), unter Windows
+                                                 jdk.crypto.mscapi für den Zertifikatsspeicher des Systems -->
+                                            <arg value="java.se,jdk.unsupported,jdk.accessibility,jdk.crypto.ec,jdk.httpserver${distribution.platformModules}"/>
 
                                             <arg value="--strip-debug"/>
                                             <arg value="--no-header-files"/>
@@ -152,6 +156,8 @@
                                         </exec>
                                         <mkdir
                                                 dir="${project.build.directory}/distribution/eNoVA-editor/app/app-libs"/>
+                                        <mkdir
+                                                dir="${project.build.directory}/distribution/eNoVA-editor/plugins"/>
                                         <copy
                                                 file="${project.build.directory}/${project.build.finalName}.jar"
                                                 todir="${project.build.directory}/distribution/eNoVA-editor/app/app-libs"/>
@@ -217,6 +223,7 @@
                 <distribution.platform>windows</distribution.platform>
                 <distribution.jlink>${java.home}/bin/jlink.exe</distribution.jlink>
                 <distribution.launcher>eNoVA-editor.cmd</distribution.launcher>
+                <distribution.platformModules>,jdk.crypto.mscapi</distribution.platformModules>
             </properties>
         </profile>
         <profile>
