@@ -500,11 +500,13 @@
 				  {{/each}}
 				</span>
 			  </div>
-			  
+
+			  {{#each xpath:tns:groesse[normalize-space(.) != '']}}
 			  <div>
-				<span class="label">Größe:</span>
-				{{xpath:tns:groesse}} m²
+				  <span class="label">Größe:</span>
+				  {{xpath:.}} m²
 			  </div>
+			{{/each}}
 			</div>
 			{{/each}}
 		</div>
