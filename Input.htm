@@ -503,7 +503,7 @@
 			  
 			  <div>
 				<span class="label">Größe:</span>
-				{{xpath:tns:groesse}}
+				{{xpath:tns:groesse}} m²
 			  </div>
 			</div>
 			{{/each}}
@@ -599,7 +599,7 @@
 	{{#each xpath://tns:fachdaten/tns:gegenleistung}}
 		<div class="gegenleistung-block">
 		  {{#each xpath:tns:artDerGegenleistung/code}}
-			<div><span class="label">Art der Gegenleistung (Code):</span>{{xpath:.}}</div>
+			<div><span class="label">Art der Gegenleistung:</span>{{codelist:gegenleistung xpath:.}}</div>
 		  {{/each}}
 
 		  {{#each xpath:tns:freitext}}
