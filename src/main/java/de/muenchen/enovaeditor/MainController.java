@@ -20,6 +20,7 @@ import de.muenchen.enovaeditor.error.AppException;
 import de.muenchen.enovaeditor.error.ErrorDetail;
 import de.muenchen.enovaeditor.error.ProblemDialog;
 import de.muenchen.enovaeditor.help.HelpLink;
+import de.muenchen.enovaeditor.plugin.EditorPlugins;
 import de.muenchen.enovaeditor.preview.PreviewService;
 import de.muenchen.enovaeditor.template.TemplateLoader;
 import de.muenchen.enovaeditor.template.TemplateSource;
@@ -80,6 +81,7 @@ public class MainController {
     private final DecisionConfigLoader decisionConfigLoader = new DecisionConfigLoader();
     private final FlurstueckSplitter flurstueckSplitter = new FlurstueckSplitter();
     private final EditorStateStore editorStateStore = new EditorStateStore();
+    private final EditorPlugins plugins = new EditorPlugins();
 
     private final ObjectProperty<Document> openedDocument = new SimpleObjectProperty<>(null);
 
@@ -158,6 +160,14 @@ public class MainController {
         HelpLink.configure(helpLink);
         lastXmlDirectory = editorStateStore.loadLastXmlDirectory();
         previewConfig = previewConfigLoader.load();
+    }
+
+    public void startPlugins() {
+        plugins.start();
+    }
+
+    public void stopPlugins() {
+        plugins.stop();
     }
 
     @FXML
@@ -278,16 +288,21 @@ public class MainController {
             return;
         }
 
-        createPreview(
-                templateLoader::loadOutputTemplate,
-                answerDocument,
-                outputPaths.htmlPath(),
-                previewConfig.answer(),
-                "Antwort gespeichert",
-                "Die Antwort-XML wurde erfolgreich gespeichert.",
-                List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString())),
-                "Die Antwort-XML und die Vorschau wurden gespeichert. Öffnen Sie die Datei bei Bedarf manuell."
-        );
+        try {
+            createPreview(
+                    templateLoader::loadOutputTemplate,
+                    answerDocument,
+                    outputPaths.htmlPath(),
+                    previewConfig.answer(),
+                    "Antwort gespeichert",
+                    "Die Antwort-XML wurde erfolgreich gespeichert.",
+                    List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString())),
+                    "Die Antwort-XML und die Vorschau wurden gespeichert. Öffnen Sie die Datei bei Bedarf manuell."
+            );
+        } finally {
+            // Die Antwort ist gespeichert; Plug-ins verarbeiten sie unabhängig von der Vorschau.
+            plugins.processAnswer(generateAnswer.getScene(), outputPaths.xmlPath());
+        }
     }
 
     private interface TemplateLoading {
