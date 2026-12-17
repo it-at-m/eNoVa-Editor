@@ -366,7 +366,7 @@
                 </tns:hinweise_sonstige>
 
                 <xsl:if test="$includeEnovaComments and exists($addresseeRoleNumbers)">
-                    <xsl:comment>eNoVA: Alle Käufer und Verkäufer wurden anhand ihrer Rollennummern als Adressaten der Sachentscheidung referenziert</xsl:comment>
+                    <xsl:comment>eNoVA: Alle Eigentümer (057), Käufer (072), Gesetzlicher Vertreter (088) und Verkäufer (168) wurden anhand ihrer Rollennummern als Adressaten der Sachentscheidung referenziert</xsl:comment>
                 </xsl:if>
 
                 <!-- Referenziert alle Käufer und Verkäufer -->

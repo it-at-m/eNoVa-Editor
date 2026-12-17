@@ -202,7 +202,7 @@ public final class CaseworkerDialog {
         addRow(grid, 1, "Straße:", strasseField);
         addRow(grid, 2, "Hausnummer:", hausnummerField);
         addRow(grid, 3, "PLZ:", postleitzahlField);
-        addRow(grid, 4, "Ort:", ortField);
+        addRow(grid, 4, "Ort*:", ortField);
 
         bindAnschriftField(anschriftenzusatzField, "anschriftenzusatz");
         bindAnschriftField(strasseField, "strasse");
@@ -474,6 +474,10 @@ public final class CaseworkerDialog {
             return "Der Nachname fehlt.";
         }
 
+        if (text(child(natuerlichePerson(entry), "anschrift"), "ort").isBlank()) {
+            return "Der Ort fehlt.";
+        }
+
         for (Element telekommunikation : children(natuerlichePerson(entry), "telekommunikation")) {
             String code = text(child(telekommunikation, "telekommunikationsart"), "code");
 
@@ -500,7 +504,7 @@ public final class CaseworkerDialog {
             throw new AppException(
                     "Das Benutzerverzeichnis konnte nicht ermittelt werden. "
                             + "Die Kontaktdaten können daher nicht gespeichert werden.",
-                    List.of(new ErrorDetail("Umgebungsvariable", "APPDATA"))
+                    List.of()
             );
         }
 

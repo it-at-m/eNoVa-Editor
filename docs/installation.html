@@ -107,9 +107,9 @@
     </p>
 
     <p>
-        Laden Sie die Datei
-        <code>eNoVA-editor-&lt;Version&gt;.zip</code>
-        herunter.
+        Laden Sie die passende Datei für Ihr Betriebssystem herunter:
+        <code>eNoVA-editor-&lt;Version&gt;-windows.zip</code> oder
+        <code>eNoVA-editor-&lt;Version&gt;-linux.zip</code>.
     </p>
 
 
@@ -121,7 +121,7 @@
         entsperren Sie die ZIP-Datei vor dem Entpacken mit PowerShell:
     </p>
 
-    <pre>Unblock-File -LiteralPath ".\eNoVA-editor-0.9.2.zip"</pre>
+    <pre>Unblock-File -LiteralPath ".\eNoVA-editor-1.1.1-windows.zip"</pre>
 
     <p>
         Passen Sie den Dateinamen an die heruntergeladene Version an.
@@ -131,7 +131,11 @@
     <h2>2. Installation</h2>
 
     <p>
-        Entpacken Sie die ZIP-Datei in das gewünschte Installationsverzeichnis. Bei Windows ist dies üblicherweise das neu zu erstellende Verzeichnis C:\Program Files\eNoVA-Editor
+        Entpacken Sie die ZIP-Datei in das gewünschte Installationsverzeichnis.
+        Unter Windows ist dies üblicherweise <code>C:\Program Files\eNoVA-Editor</code>.
+        Unter Linux kann ein administrativ verwaltetes Verzeichnis wie
+        <code>/opt/eNoVA-Editor</code> oder ein Verzeichnis im eigenen Benutzerbereich
+        verwendet werden.
     </p>
 
     <p>
@@ -152,7 +156,7 @@ eNoVA-editor/
 ├── help-config.properties
 ├── answer-transform.xsl
 ├── schriftgutobjekte.xml
-└── eNoVA-editor.cmd
+└── eNoVA-editor.cmd (Windows) oder eNoVA-editor.sh (Linux)
     </pre>
 
     <p>
@@ -222,7 +226,7 @@ eNoVA-editor/
 		Seit Version 1.1.0 gibt es zwei Möglichkeiten, die SachbearbeiterInnen zu verwalten.
 	</p>
 	
-	<h3>Speichern mehrerer Sachbearbeiter in der caseworkers.xml</h3>
+	<h3>a) Speichern mehrerer Sachbearbeiter in der caseworkers.xml</h3>
 	
 	<p>
         Die im eNoVA-Editor auswählbaren Sachbearbeiterinnen und Sachbearbeiter
@@ -235,8 +239,8 @@ eNoVA-editor/
         gepflegt, die Schaltfläche „Kontaktdaten“ wird nicht angezeigt.<br>
 		Im Installationsverzeichnis ist eine Musterdatei vorhanden, die auch Hinweise zu weiteren Konfigurationsmöglichkeiten enthällt.
     </p>
-
-	<h3>Selbständiges Verwalten der eigenen Kontaktdaten</h3>
+	
+	<h3>b) Selbständiges Verwalten der eigenen Kontaktdaten</h3>
 
     <p>
         Ist im Installationsverzeichnis keine <code>caseworkers.xml</code> vorhanden,
@@ -244,8 +248,14 @@ eNoVA-editor/
         Nachnamen an, daneben erscheint die Schaltfläche „Kontaktdaten“.
         Darüber legt jede Benutzerin und jeder Benutzer genau einen eigenen
         Kontakt an und kann ihn anschließend bearbeiten. Ein Löschen ist nicht
-        vorgesehen. Der Kontakt wird im Benutzerverzeichnis gespeichert:
-        <code>%APPDATA%\eNoVA-Editor\caseworkers.xml</code>.
+        vorgesehen. Der Kontakt wird im Benutzerverzeichnis gespeichert. Unter
+        Windows ist dies <code>%APPDATA%\eNoVA-Editor\caseworkers.xml</code>,
+        unter Linux
+        <code>$XDG_CONFIG_HOME/eNoVA-Editor/caseworkers.xml</code> oder
+        <code>~/.config/eNoVA-Editor/caseworkers.xml</code>, wenn
+        <code>XDG_CONFIG_HOME</code> nicht gesetzt ist.
+        Das Verzeichnis kann auf beiden Plattformen über
+        <code>ENOVA_USER_HOME</code> angepasst werden.
         Änderungen stehen sofort ohne Neustart zur Verfügung.
     </p>
 
@@ -254,6 +264,33 @@ eNoVA-editor/
         als einen Eintrag, wird sie in <code>caseworkers.xml.ungueltig</code>
         umbenannt und der Kontakt muss über „Kontaktdaten“ neu angelegt werden.
     </p>
+
+	<h3>optional Benutzerverzeichnis ändern (fortgeschrittene Einstellung)</h3>
+	<p>
+	Sollen die eigenen Kontaktdaten an jedem Arbeitsplatz verfügbar sein, kann das Benutzerverzeichnis z. B. auf ein persönliches Netzlaufwerk gelegt werden. Dazu wird die Umgebungsvariable <code>ENOVA_USER_HOME</code> gesetzt. Der eNoVA-Editor speichert die Dateien <code>caseworkers.xml</code> (im Falle, dass es im Programmverzeichnis keine vorgegebene <code>caseworkers.xml</code> gibt) und <code>editor-state.properties</code> dann direkt in diesem Ordner (ohne Unterordner <code>eNoVA-Editor</code>) und legt ihn bei Bedarf selbst an.
+	</p>
+	
+	<p>
+		<strong>Windows, empfohlen:</strong> Umgebungsvariable für den Benutzer, per Gruppenrichtlinie (Benutzerkonfiguration → Einstellungen → Windows-Einstellungen → Umgebung) oder einmalig in der Eingabeaufforderung:
+		<pre>setx ENOVA_USER_HOME "S:\%USERNAME%\eNoVA-Editor"</pre>
+		Die Einstellung gilt für danach gestartete Programme und bleibt bei Updates erhalten.
+	
+	</p>
+	
+	<p>
+		<strong>Windows, alternativ:</strong> eine Zeile in der eNoVA-editor.cmd unter set "ENOVA_HOME=%~dp0". Sie muss nach jedem Update neu eingetragen werden.
+        <pre>set "ENOVA_USER_HOME=S:\%USERNAME%\eNoVA-Editor"</pre>
+	</p>
+	
+	<p>
+		<strong>Linux:</strong> im Profil des Benutzers (z. B. <code>~/.profile</code>) oder in der <code>eNoVA-editor.sh</code> unter <code>export ENOVA_HOME="$SCRIPT_DIR"</code>:
+		<pre>export ENOVA_USER_HOME="/pfad/zum/netzlaufwerk/eNoVA-Editor"</pre>
+	</p>
+	
+	<p>
+		Bereits angelegte Kontaktdaten werden nicht übernommen. Dazu <code>caseworkers.xml</code> (und auf Wunsch <code>editor-state.properties</code>) aus dem bisherigen Benutzerverzeichnis in den neuen Ordner kopieren.
+	</p>
+	
 
 
     <h2>5. Sachentscheidungen konfigurieren (optional)</h2>
@@ -531,6 +568,14 @@ XJustiz-Antwort-XML
         Java-Laufzeitumgebung aus dem Verzeichnis <code>app/</code>.
     </p>
 
+    <h3><code>eNoVA-editor.sh</code></h3>
+
+    <p>
+        Startet den eNoVA-Editor unter Linux. Die Startdatei ist im Linux-Archiv
+        bereits ausführbar und setzt das Installationsverzeichnis, bevor sie die
+        mitgelieferte Java-Laufzeitumgebung startet.
+    </p>
+
     <p class="notice">
         Die Datei sollte normalerweise nicht verändert werden. Eine Ausnahme stellt <a href="https://github.com/it-at-m/eNoVa-Editor/issues/124">Issue #124</a> dar. 
     </p>
@@ -547,8 +592,11 @@ XJustiz-Antwort-XML
         Für die normale Nutzung sind keine Schreibrechte auf das
         Installationsverzeichnis erforderlich. Ist im Installationsverzeichnis
         keine <code>caseworkers.xml</code> vorhanden, werden für die Kontaktdaten
-        Schreibrechte auf das Benutzerverzeichnis
-        <code>%APPDATA%\eNoVA-Editor</code> benötigt. <br>
+        Schreibrechte auf das Benutzerverzeichnis benötigt (unter Windows
+        <code>%APPDATA%\eNoVA-Editor</code>, unter Linux
+        <code>$XDG_CONFIG_HOME/eNoVA-Editor</code> oder
+        <code>~/.config/eNoVA-Editor</code>, wenn <code>XDG_CONFIG_HOME</code>
+        nicht gesetzt ist). <br>
         Dort merkt sich der Editor in <code>editor-state.properties</code> auch
         den zuletzt verwendeten Ordner für „XML öffnen“. Ohne Schreibrechte
         merkt er sich den Ordner nur bis zum Schließen. <br>
@@ -569,7 +617,8 @@ XJustiz-Antwort-XML
         Starten Sie den eNoVA-Editor über:
     </p>
 
-    <pre>eNoVA-editor.cmd</pre>
+    <pre>Windows: eNoVA-editor.cmd
+Linux:   ./eNoVA-editor.sh</pre>
 
     <p>
         Nach dem Start kann eine XJustiz-XML-Datei über die Anwendung geöffnet

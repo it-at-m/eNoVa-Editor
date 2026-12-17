@@ -99,28 +99,16 @@
 				<tns:beteiligter>
 					<tns:beteiligtennummer>2</tns:beteiligtennummer>
 					<tns:auswahl_beteiligter>
-						<tns:natuerlichePerson>
-							<tns:vollerName>
-								<tns:vorname>Max</tns:vorname>
-								<tns:nachname>Besitzer</tns:nachname>
-							</tns:vollerName>
-							<tns:geburt>
-								<tns:geburtsdatum>1965-08-13</tns:geburtsdatum>
-							</tns:geburt>
-							<tns:anschrift><!-- 017='Privatanschrift' -->
-								<tns:anschriftstyp listVersionID="3.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.anschriftstyp -->
-									<code>017</code>
-								</tns:anschriftstyp>
-								<tns:anschriftenzusatz>Rückgebäude</tns:anschriftenzusatz>
-								<tns:strasse>Zenettistraße</tns:strasse>
-								<tns:hausnummer>24</tns:hausnummer>
-								<tns:postleitzahl>80337</tns:postleitzahl>
+						<tns:organisation>
+							<tns:bezeichnung>
+								<tns:bezeichnung.aktuell>Grundbesitz XY GmbH</tns:bezeichnung.aktuell>
+							</tns:bezeichnung>
+							<!-- hier aus Testgründen, keine Anschrift, sondern nur Sitz! -->
+							<tns:sitz>
 								<tns:ort>München</tns:ort>
-								<tns:staat listVersionID="6.1"><!-- https://www.xrepository.de/details/urn:xoev-de:bund:bfj:codeliste:bfj.staat -->
-									<code>000</code><!-- 000='Deutschland' -->
-								</tns:staat>
-							</tns:anschrift>
-						</tns:natuerlichePerson>
+								<tns:postleitzahl>80331</tns:postleitzahl>
+							</tns:sitz>
+						</tns:organisation>
 					</tns:auswahl_beteiligter>
 				</tns:beteiligter>
 			</tns:beteiligung>
@@ -134,17 +122,16 @@
 				<tns:beteiligter>
 					<tns:beteiligtennummer>3</tns:beteiligtennummer>
 					<tns:auswahl_beteiligter>
-						<tns:natuerlichePerson>
-							<tns:vollerName>
-								<tns:vorname>Yvonne</tns:vorname>
-								<tns:nachname>Vertreterin</tns:nachname>
-							</tns:vollerName>
-							<tns:geburt>
-								<tns:geburtsdatum>1978-09-28</tns:geburtsdatum>
-							</tns:geburt>
-							<tns:anschrift><!-- 017='Privatanschrift' -->
+						<tns:ra.kanzlei>
+							<tns:bezeichnung>
+								<tns:bezeichnung.aktuell>Kanzlei Lustig und Schön</tns:bezeichnung.aktuell>
+							</tns:bezeichnung>
+							<tns:kanzleiform><!-- 002='Sozietät'-->
+								<code>002</code><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.kanzleiform  -->
+							</tns:kanzleiform>
+							<tns:anschrift><!-- 003='Dienst-/Geschäftsanschrift' -->
 								<tns:anschriftstyp listVersionID="3.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.anschriftstyp -->
-									<code>017</code>
+									<code>003</code>
 								</tns:anschriftstyp>
 								<tns:strasse>Oberländerstraße</tns:strasse>
 								<tns:hausnummer>36</tns:hausnummer>
@@ -154,7 +141,16 @@
 									<code>151</code><!-- 151='Österreich' -->
 								</tns:staat>
 							</tns:anschrift>
-						</tns:natuerlichePerson>
+							<tns:anschrift><!-- 003='Dienst-/Geschäftsadresse' -->
+								<tns:anschriftstyp listVersionID="3.0"><!--https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.anschriftstyp -->
+									<code>003</code>
+								</tns:anschriftstyp>
+								<tns:strasse>Lustige Staße</tns:strasse>
+								<tns:hausnummer>1234a</tns:hausnummer>
+								<tns:postleitzahl>94724</tns:postleitzahl>
+								<tns:ort>Dortmund</tns:ort>
+							</tns:anschrift>
+						</tns:ra.kanzlei>
 					</tns:auswahl_beteiligter>
 				</tns:beteiligter>
 			</tns:beteiligung>
@@ -195,11 +191,13 @@
 				<tns:ersuchenSachentscheidung listVersionID="1.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:enova.ersuchensachentscheidung -->
 					<code>011</code>
 				</tns:ersuchenSachentscheidung>
+				<tns:hinweise_sonstige>Dies ist mir besonders wichtig!</tns:hinweise_sonstige>
 			</tns:ersuchenSachentscheidung>
 			<tns:ersuchenSachentscheidung><!--Das Format gibt hier tatsächlich vor, dass das Tag des Kind-Element identisch mit dem Eltern-Element ist-->
 				<tns:ersuchenSachentscheidung listVersionID="1.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:enova.ersuchensachentscheidung -->
 					<code>012</code>
 				</tns:ersuchenSachentscheidung>
+				<tns:hinweise_sonstige>Hinweis zu Frage 2</tns:hinweise_sonstige>
 			</tns:ersuchenSachentscheidung>
 			<tns:ersuchenSachentscheidung><!--Das Format gibt hier tatsächlich vor, dass das Tag des Kind-Element identisch mit dem Eltern-Element ist-->
 				<tns:ersuchenSachentscheidung listVersionID="1.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:enova.ersuchensachentscheidung -->
@@ -229,6 +227,7 @@
 						<tns:flurstuecke><!--Achtung, dies ist ein Flurstück! Das Element ist hier mehrfach zulässig. Dies macht aber nur einen Sinn, wenn diese Flurstücke auf dem selben Grundbuchblatt notiert sind, siehe "bundeslandfremdesGrundbuchblatt" -->
 							<tns:identifikationFlurstueck>
 								<tns:gemarkungsschluessel>8694</tns:gemarkungsschluessel>
+								<tns:flurnummer>2</tns:flurnummer>
 								<tns:flurstuecksnummer>
 									<tns:zaehler>306</tns:zaehler><!-- Auch bekannt unter 'Stammnummer'-->
 									<tns:nenner>46</tns:nenner><!--Optional, hauptsächt vorhanden, wenn das Grundstück igrendwann geteilt wurde. Auch als 'Bruchteilsnummer' bekannt -->
@@ -257,7 +256,7 @@
 						<tns:art listVersionID="1.0">
 							<code>001</code>
 						</tns:art>
-						<tns:belastung></tns:belastung>
+						<tns:belastung>3</tns:belastung>
 					</tns:erbbaurecht>
 				</tns:auswahl_buchungsstelle>
 			</tns:buchungsstelle>
@@ -297,8 +296,8 @@
 								<tns:anteilSonstiges>17 Quadratmeter</tns:anteilSonstiges>
 							</tns:auswahl_anteil>
 						</tns:anteil>
-						<tns:herrschendeBuchungsstelle></tns:herrschendeBuchungsstelle>
-						<tns:dienendeBuchungsstelle></tns:dienendeBuchungsstelle>
+						<tns:herrschendeBuchungsstelle>3</tns:herrschendeBuchungsstelle><!--vermutlich Verweis auf eine ID -->
+						<tns:dienendeBuchungsstelle>3</tns:dienendeBuchungsstelle><!--vermutlich Verweis auf eine ID -->
 					</tns:miteigentumP3GBO>
 				</tns:auswahl_buchungsstelle>
 			</tns:buchungsstelle>
@@ -333,6 +332,11 @@
 					<code>003</code>
 				</tns:grundstuecksart>
 			</tns:weitereAngabenZumGrundstueck>
+			<tns:weitereAngabenZumGrundstueck>
+				<tns:grundstuecksart listVersionID="1.1">
+					<code>002</code>
+				</tns:grundstuecksart>
+			</tns:weitereAngabenZumGrundstueck>
 			<tns:grundbuchart listVersionID="1.0"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:dabag.grundbuchart -->
 				<code>009</code><!--009='Grundstücksgrundbuch'-->
 			</tns:grundbuchart>
@@ -341,10 +345,15 @@
 				<tns:grundbuchbezirk>Obermenzing</tns:grundbuchbezirk>
 				<tns:grundbuchblatt>1714</tns:grundbuchblatt>
 			</tns:bundeslandfremdesGrundbuchblatt>
+			<tns:bundeslandfremdesGrundbuchblatt>
+				<tns:amtsgericht>Augsburg</tns:amtsgericht>
+				<tns:grundbuchbezirk>Innenstadt</tns:grundbuchbezirk>
+				<tns:grundbuchblatt>2789</tns:grundbuchblatt>
+			</tns:bundeslandfremdesGrundbuchblatt>
 		</tns:beschreibungDesBetroffenenRechts>
 		<tns:beschreibungDesBetroffenenRechts> 
 			<tns:buchungsstelle>
-				<tns:lfdNummer>4</tns:lfdNummer><!--Diese Nummer ist optional, wird nirgends referenziert und muss anscheinend auch nicht fortlaufend, beginnnend mit 1 sein. Sinn? -->
+				<tns:lfdNummer>9</tns:lfdNummer><!--Diese Nummer ist optional und muss anscheinend auch nicht fortlaufend, beginnnend mit 1 sein. Möglicherweise referenziert von erbbaurecht und miteigentumP3GBO-->
 				<tns:auswahl_buchungsstelle>
 					<tns:grundstueck>
 						<tns:flurstuecke>
@@ -406,6 +415,17 @@
 			</tns:art>
 			<tns:freitext>Teilungserklärung / Teilungsvertrag nach WEG</tns:freitext>
 		</tns:artDesRechtsgeschaefts>
+		<tns:gegenleistung>
+			<tns:freitext>Kaufpreis</tns:freitext>
+			<tns:betrag>
+				<tns:zahl>450000</tns:zahl>
+				<tns:auswahl_waehrung>
+					<tns:waehrung listVersionID="1.0">
+						<code>EUR</code>
+					</tns:waehrung>
+				</tns:auswahl_waehrung>
+			</tns:betrag>
+		</tns:gegenleistung>
 		<!-- <tns:erwerber_veraeusserer> wird anscheinend im normalen Verkehr nicht benötigt, da im Grunddatensatz bereits Erwerber und Veräußerer genannt werden. Der Sinn von <tns:erwerber_veraeusserer> scheint darin zu bestehen, wenn es mehrere Erwerber und/oder Veräußerer gibt die jeweiligen Anteile genannt werden können. Selbiges gilt bei Teilverkäufen. -->
 	</tns:fachdaten>
 </tns:nachricht.enova.entscheidung.2900003>
