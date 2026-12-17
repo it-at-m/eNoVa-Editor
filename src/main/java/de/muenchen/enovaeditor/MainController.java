@@ -1,6 +1,6 @@
 package de.muenchen.enovaeditor;
 
-import de.muenchen.enovaeditor.browser.BrowserOpener;
+import de.muenchen.enovaeditor.browser.DesktopOpener;
 import de.muenchen.enovaeditor.codelist.CodelistConfig;
 import de.muenchen.enovaeditor.codelist.CodelistDefinition;
 import de.muenchen.enovaeditor.codelist.CodelistEntry;
@@ -64,7 +64,7 @@ public class MainController {
     private static final double FILE_NUMBER_PADDING = 30;
     private static final double CASEWORKER_WIDTH_PADDING = 50;
 
-    private final BrowserOpener browserOpener = new BrowserOpener();
+    private final DesktopOpener desktopOpener = new DesktopOpener();
     private final XmlLoader xmlLoader = new XmlLoader();
     private final ErsuchenSachentscheidungChecker checker = new ErsuchenSachentscheidungChecker();
     private final TemplateLoader templateLoader = new TemplateLoader();
@@ -1143,9 +1143,9 @@ public class MainController {
         CompletableFuture.runAsync(() -> {
             try {
                 if (pdf) {
-                    browserOpener.openFile(file);
+                    desktopOpener.openFile(file);
                 } else {
-                    browserOpener.open(file);
+                    desktopOpener.openInBrowser(file);
                 }
             } catch (Exception exception) {
                 Platform.runLater(() -> ProblemDialog.show(

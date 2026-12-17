@@ -9,18 +9,18 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 
-public class BrowserOpener {
+public class DesktopOpener {
 
-    public void open(Path htmlFile) throws AppException {
+    public void openInBrowser(Path htmlFile) throws AppException {
         Path absolutePath = htmlFile.toAbsolutePath().normalize();
         URI uri = toBrowserUri(absolutePath.toUri());
-        open(uri, htmlFileDetail(absolutePath),
+        browse(uri, htmlFileDetail(absolutePath),
                 "Die HTML-Datei konnte nicht im Standardbrowser geöffnet werden.");
     }
 
-    public void open(URI uri) throws AppException {
+    public void openInBrowser(URI uri) throws AppException {
         URI browserUri = toBrowserUri(uri);
-        open(browserUri, List.of(new ErrorDetail("Adresse", browserUri.toString())),
+        browse(browserUri, List.of(new ErrorDetail("Adresse", browserUri.toString())),
                 "Die Seite konnte nicht im Standardbrowser geöffnet werden.");
     }
 
@@ -61,7 +61,13 @@ public class BrowserOpener {
                     details,
                     e
             );
-        } catch (UnsupportedOperationException | IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
+            throw new AppException(
+                    "Die zu öffnende Datei existiert nicht.",
+                    details,
+                    e
+            );
+        } catch (UnsupportedOperationException e) {
             throw new AppException(
                     "Auf diesem System kann kein Programm zum Anzeigen der Datei geöffnet werden.",
                     details,
@@ -102,7 +108,7 @@ public class BrowserOpener {
         return URI.create(newUri.toString());
     }
 
-    private void open(URI uri, List<ErrorDetail> details, String failureMessage) throws AppException {
+    private void browse(URI uri, List<ErrorDetail> details, String failureMessage) throws AppException {
 
         if (!Desktop.isDesktopSupported()) {
             throw new AppException(

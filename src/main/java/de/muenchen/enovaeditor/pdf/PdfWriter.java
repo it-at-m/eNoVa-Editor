@@ -16,7 +16,9 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.EnumSet;
@@ -54,23 +56,19 @@ public class PdfWriter {
 
         builder.withW3cDocument(new W3CDom().fromJsoup(Jsoup.parse(html, baseUri)), baseUri);
 
-        try (OutputStream out = Files.newOutputStream(pdfFile, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+        OutputStream out;
+
+        try {
+            out = Files.newOutputStream(pdfFile, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+        } catch (IOException e) {
+            throw writeException(openFailureMessage(e), pdfFile, e);
+        }
+
+        try (out) {
             builder.toStream(out);
             builder.run();
-        } catch (FileAlreadyExistsException e) {
-            throw writeException(
-                    "Das PDF konnte nicht gespeichert werden, weil die Zieldatei bereits existiert.",
-                    pdfFile,
-                    e
-            );
-        } catch (AccessDeniedException e) {
-            throw writeException(
-                    "Das PDF konnte nicht gespeichert werden, weil die Schreibrechte fehlen.",
-                    pdfFile,
-                    e
-            );
         } catch (IOException | RuntimeException e) {
-            deleteQuietly(pdfFile);
+            deleteCreatedFile(pdfFile, e);
             throw writeException(
                     "Das PDF konnte nicht erzeugt werden.",
                     pdfFile,
@@ -81,11 +79,25 @@ public class PdfWriter {
         return pdfFile;
     }
 
-    private static void deleteQuietly(Path file) {
+    private static String openFailureMessage(IOException exception) {
+        return switch (exception) {
+            case FileAlreadyExistsException e ->
+                    "Das PDF konnte nicht gespeichert werden, weil die Zieldatei bereits existiert.";
+            case AccessDeniedException e ->
+                    "Das PDF konnte nicht gespeichert werden, weil die Schreibrechte fehlen.";
+            case NoSuchFileException e ->
+                    "Das PDF konnte nicht gespeichert werden, weil ein Bestandteil des Zielpfads nicht vorhanden ist.";
+            case FileSystemException e ->
+                    "Das PDF konnte wegen eines Dateisystemfehlers nicht gespeichert werden.";
+            default -> "Das PDF konnte nicht gespeichert werden.";
+        };
+    }
+
+    private static void deleteCreatedFile(Path file, Exception writeFailure) {
         try {
             Files.deleteIfExists(file);
-        } catch (IOException ignored) {
-            // Die Fehlermeldung zum PDF ist wichtiger als die halbe Datei.
+        } catch (IOException e) {
+            writeFailure.addSuppressed(e);
         }
     }
 
