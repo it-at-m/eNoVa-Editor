@@ -205,13 +205,15 @@ public class MainController {
 
             List<Node> requests = ersuchenSachentscheidungReader.read(document);
 
-            TemplateSource inputTemplate = templateLoader.loadInputTemplate();
+            if (!previewConfig.input().disabled()) {
+                TemplateSource inputTemplate = templateLoader.loadInputTemplate();
 
-            renderedHtml = templateRenderer.render(inputTemplate, document);
+                renderedHtml = templateRenderer.render(inputTemplate, document);
 
-            outputHtmlPath = OutputPathUtil.createOutputPath(selectedXmlPath, ".htm");
+                outputHtmlPath = OutputPathUtil.createOutputPath(selectedXmlPath, ".htm");
 
-            outputHtml = previewService.writeStoredHtml(renderedHtml, outputHtmlPath, previewConfig.input());
+                outputHtml = previewService.writeStoredHtml(renderedHtml, outputHtmlPath, previewConfig.input());
+            }
 
             createDecisionFields(requests);
 
@@ -244,6 +246,10 @@ public class MainController {
                     exception,
                     context
             );
+            return;
+        }
+
+        if (previewConfig.input().disabled()) {
             return;
         }
 
@@ -293,6 +299,10 @@ public class MainController {
                     exception,
                     List.of()
             );
+            return;
+        }
+
+        if (previewConfig.answer().disabled()) {
             return;
         }
 
