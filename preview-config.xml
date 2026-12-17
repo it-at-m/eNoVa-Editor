@@ -5,7 +5,7 @@
         storage: input-folder (Ordner der geöffneten XML-Datei), temp (Temp-Ordner), none (keine Speicherung)
         show: true (nach dem Erzeugen anzeigen) oder false
         Eine HTML-Datei mit none wird nur zum Anzeigen vorübergehend im Temp-Ordner erzeugt und beim Beenden gelöscht.
-        Ein PDF mit none wird nicht erzeugt und kann daher nicht angezeigt werden.
+        Ein PDF mit none wird nicht erzeugt und kann daher nicht angezeigt werden: dann muss show="false" stehen, sonst startet der Editor nicht.
     -->
     <input>
         <html storage="input-folder" show="true"/>
