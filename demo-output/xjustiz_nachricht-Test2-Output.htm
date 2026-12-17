@@ -35,10 +35,10 @@
       .hinweis {
           margin: 0 0 32px 0;
           padding: 8px 14px;
-          background: #fdf1f0;
-          border-left: 4px solid #c0392b;
+          background: #fff9f4;
+          border-left: 4px solid #fcaa67;
           border-radius: 3px;
-          color: #9b2c20;
+          color: #000000;
           font-size: 13px;
           text-align: left;
       }
@@ -159,6 +159,21 @@
 	.wirtschaftsart-item:not(:last-child)::after {
 		content: ", ";
 	}
+
+	.grundbuchblatt-block {
+		margin-bottom: 8px;
+	}
+
+	.grundstuecksart-item:not(:last-child)::after {
+		content: ", ";
+	}
+
+	.gegenleistung-block {
+		margin-bottom: 12px;
+		padding: 10px 12px;
+		background: #f3f6f9;
+		border-radius: 3px;
+	}
 	
 	.andere_buchungsstelle {
         margin-top: 10px;
@@ -268,17 +283,23 @@
           Der XPath liefert den Rollen-Code, zum Beispiel 208.
           Über die Codelist wird daraus dann die Bezeichnung.
       -->
-      Aussteller(in)
+      Aussteller(in):
 
       <!--
           Informationen der Person/Absender aus der zuvor gefundenen Beteiligung ausgeben.
       -->
-      
+      Oberverwaltungsrätin Dr.
       Antonia
+	  
       Allenthaler
+	  
 
       <br>
 
+	  Gemeinde Hinterhugeldapfing, Abteilung 3
+	  
+	  <br>
+	  
       Hauptstrasse
       2
 
@@ -298,8 +319,12 @@
           Dr.
 
           Martin
+		  
+		  
 
           Müller
+		  
+		  
         </div>
 
         <div>
@@ -342,7 +367,7 @@
       Hinterhugeldapfing,
 
       <!-- Erstellungsdatum der Nachricht im Format TT.MM.JJJJ -->
-      04.12.2026
+      15.12.2026
     </div>
 
     
@@ -422,20 +447,7 @@
 
     <div class="grundstueck-block">
 
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
+      
 
       
 		  <div class="flurstuecke">
@@ -446,7 +458,12 @@
 				<span class="label">Gemarkung:</span>
 				8694
 			  </div>
-			  <div><span class="label">Flurnummer:</span>2</div>
+			  
+				<div>
+				  <span class="label">Flurnummer:</span>
+				  2
+				</div>
+			  
 
 			  <div>
 				<span class="label">Flurstück:</span>
@@ -508,10 +525,7 @@
 				
 		  </div>  
 		  
-		  <div>
-			
-			 
-		  </div>  
+		  
 		</div>
 
 	</div>
@@ -520,20 +534,7 @@
 
     <div class="grundstueck-block">
 
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
+      
 
       
 
@@ -575,10 +576,7 @@
 				
 		  </div>  
 		  
-		  <div>
-			
-			 
-		  </div>  
+		  
 		</div>
 
 	</div>
@@ -587,20 +585,7 @@
 
     <div class="grundstueck-block">
 
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
+      
 
       
 
@@ -642,10 +627,7 @@
 				
 		  </div>  
 		  
-		  <div>
-			
-			 
-		  </div>  
+		  
 		</div>
 
 	</div>
@@ -654,20 +636,7 @@
 
     <div class="grundstueck-block">
 
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
+      
 
       
 
@@ -709,10 +678,7 @@
 				
 		  </div>  
 		  
-		  <div>
-			
-			 
-		  </div>  
+		  
 		</div>
 
 	</div>
@@ -721,20 +687,7 @@
 
     <div class="grundstueck-block">
 
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
-
-      <div>
-		
-        
-      </div>
+      
 
       
 
@@ -776,10 +729,7 @@
 				
 		  </div>  
 		  
-		  <div>
-			
-			 
-		  </div>  
+		  
 		</div>
 
 	</div>
@@ -788,30 +738,35 @@
 
     <div class="grundstueck-block">
 
-      <div>
-		
-			<span class="label">Amtsgericht:</span>
-		
-        München
-      </div>
+      
+		<div class="grundbuchblatt-block">
+		  
+			<div><span class="label">Amtsgericht:</span>München</div>
+		  
 
-      <div>
-		
-			<span class="label">Grundbuchbezirk:</span>
-		
-        Obermenzing
-      </div>
+		  
+			<div><span class="label">Grundbuchbezirk:</span>Obermenzing</div>
+		  
 
-      <div>
-		
-			<span class="label">Grundbuchblatt:</span>
-		
-        1714
-      </div>
+		  
+			<div><span class="label">Grundbuchblatt:</span>1714</div>
+		  
+		</div>
+	  
+		<div class="grundbuchblatt-block">
+		  
+			<div><span class="label">Amtsgericht:</span>Augsburg</div>
+		  
 
-      <div><span class="label">Amtsgericht:</span>Augsburg</div>
-      <div><span class="label">Grundbuchbezirk:</span>Innenstadt</div>
-      <div><span class="label">Grundbuchblatt:</span>2789</div>
+		  
+			<div><span class="label">Grundbuchbezirk:</span>Innenstadt</div>
+		  
+
+		  
+			<div><span class="label">Grundbuchblatt:</span>2789</div>
+		  
+		</div>
+	  
 
       
 
@@ -857,14 +812,18 @@
 			München	
 		  </div>  
 		  
-		  <div>
-			
-				<span class="label">Grundstücksart:</span>
-			
-			
-				Wohngebäude, Bebaut
-			 
-		  </div>  
+		  
+			<div>
+			  <span class="label">Grundstücksart:</span>
+			  <span>
+				
+				  <span class="grundstuecksart-item">Wohngebäude</span>
+				
+				  <span class="grundstuecksart-item">Bebaut</span>
+				
+			  </span>
+			</div>
+		  
 		</div>
 
 	</div>
@@ -873,26 +832,21 @@
 
     <div class="grundstueck-block">
 
-      <div>
-		
-			<span class="label">Amtsgericht:</span>
-		
-        München
-      </div>
+      
+		<div class="grundbuchblatt-block">
+		  
+			<div><span class="label">Amtsgericht:</span>München</div>
+		  
 
-      <div>
-		
-			<span class="label">Grundbuchbezirk:</span>
-		
-        Langwied
-      </div>
+		  
+			<div><span class="label">Grundbuchbezirk:</span>Langwied</div>
+		  
 
-      <div>
-		
-			<span class="label">Grundbuchblatt:</span>
-		
-        1715
-      </div>
+		  
+			<div><span class="label">Grundbuchblatt:</span>1715</div>
+		  
+		</div>
+	  
 
       
 		  <div class="flurstuecke">
@@ -903,6 +857,7 @@
 				<span class="label">Gemarkung:</span>
 				8685
 			  </div>
+			  
 
 			  <div>
 				<span class="label">Flurstück:</span>
@@ -931,6 +886,7 @@
 				<span class="label">Gemarkung:</span>
 				8685
 			  </div>
+			  
 
 			  <div>
 				<span class="label">Flurstück:</span>
@@ -992,14 +948,16 @@
 			München	
 		  </div>  
 		  
-		  <div>
-			
-				<span class="label">Grundstücksart:</span>
-			
-			
-				Bebaut
-			 
-		  </div>  
+		  
+			<div>
+			  <span class="label">Grundstücksart:</span>
+			  <span>
+				
+				  <span class="grundstuecksart-item">Bebaut</span>
+				
+			  </span>
+			</div>
+		  
 		</div>
 
 	</div>
@@ -1017,11 +975,29 @@
 				<span id="art">
 				    Teilungserklärung / Teilungsvertrag nach WEG
 				</span>
+		   
+	 
+
+	
 		<h3>Gegenleistung:</h3>
+	
+
+	
 		<div class="gegenleistung-block">
-		  <div><span class="label">Beschreibung:</span>Kaufpreis</div>
-		  <div><span class="label">Betrag:</span>450000 EUR</div>
+		  
+
+		  
+			<div><span class="label">Beschreibung:</span>Kaufpreis</div>
+		  
+
+		  
+			<div>
+			  <span class="label">Betrag:</span>
+			  450000 EUR
+			</div>
+		  
 		</div>
+	
 	
 	
 		<h3 id="eigentuemer">
@@ -1034,22 +1010,20 @@
 
     <div class="person-block">
       
-      Max
-      Besitzer
       
+	  
+	  
+      
+      Grundbesitz XY GmbH
 
       <br>
-
-      Zenettistraße
-      24
-
-      <br>
-
-      80337
-      München
+	  
+		80331 München 
+		<br>
+	  
 
       
-        <br><span class="geburt">Geboren am 13.08.1965</span>
+
       
       
     </div>
@@ -1078,22 +1052,25 @@
 
     <div class="person-block">
       
-      Yvonne
-      Vertreterin
       
+	  
+	  
+      
+      Kanzlei Lustig und Schön
 
       <br>
-
-      Oberländerstraße
-      36
-
-      <br>
-
-      1136
-      Wien
+	  
 
       
-        <br><span class="geburt">Geboren am 28.09.1978</span>
+		  Oberländerstraße
+		  36
+
+		  <br>
+
+		  1136
+		  Wien
+      
+
       
       
     </div>
@@ -1112,10 +1089,16 @@
         Fall 2: Keine ref.rollennummer vorhanden.
         Dann wird auswahl_kommunikationspartner/sonstige verwendet.
     -->
-    <div class="sachbearbeiter">
+    <div class="sachbearbeiter">	
+	  Oberverwaltungsrätin Dr.
+	
       Antonia
+	  
+	  
 
       Allenthaler
+	  
+	  
 
       
     </div>
