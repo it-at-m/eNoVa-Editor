@@ -422,12 +422,14 @@
             <h2>Über das Projekt</h2>
 
             <p>
-                Die Landeshauptstadt München hat den <strong>eNoVA-Editor</strong> entwickelt,
-				stellt ihn als Open-Source-Software zur Verfügung und ist Maintainer des Software-Repositories.
+                Die Landeshauptstadt München entwickelt federführend den
+                <strong>eNoVA-Editor</strong> für alle Kommunen in Deutschland.
+                Sie stellt das Tool als Open-Source-Software kostenlos zur Verfügung.
             </p>
 
             <p>
-                Viele Kommunen nutzen bereits den eNoVA-Editor und liefern Code-Contributions.
+                Der eNoVA-Editor ist als Produkt voll einsetzbar. 
+				Nichtsdestotrotz wird die OSS-Community weiter kontinuierlich Verbesserungen vornehmen.
             </p>
         </section>
 
@@ -602,13 +604,15 @@
             <h2>About the project</h2>
 
             <p>
-                The City of Munich has developed the <strong>eNoVA Editor</strong>,
-                makes it available as open-source software and acts as the maintainer of the software repository.
+                The City of Munich is leading the development of the
+                <strong>eNoVA Editor</strong> for municipalities throughout
+                Germany. The tool is made available free of charge as
+                open-source software.
             </p>
 
             <p>
-                Many local authorities are already using the eNoVA Editor and contributing code.
-			</p>
+                The project is ready to use, but improvements are made on a regular basis.
+            </p>
         </section>
 
 		<section>
@@ -770,7 +774,7 @@
      * faq          -> Deutsche FAQ
      */
     function showPage(page) {
-        const allowedPages = ["home", "installation", "faq"];
+        const allowedPages = ["home", "installation", "faq", "advanced"];
 
         currentPage = allowedPages.includes(page) ? page : "home";
 
@@ -795,6 +799,10 @@
                 // FAQ existiert ausschließlich auf Deutsch
                 source = "faq.html";
                 iframe.title = "FAQ (Deutsch)";
+			} else if (currentPage === "advanced") {
+				//Advanced existiert nur auf Deutsch
+				source = "advanced.html";
+                iframe.title = "Erweiterte Änderungsmöglichkeiten";
             } else {
                 source = german
                     ? "installation.html"
