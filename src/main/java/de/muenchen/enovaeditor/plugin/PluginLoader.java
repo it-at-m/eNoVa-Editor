@@ -14,7 +14,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.ServiceConfigurationError;
 import java.util.function.Consumer;
 
 final class PluginLoader {
@@ -73,13 +72,13 @@ final class PluginLoader {
                 PluginHandle plugin = found.getFirst();
                 plugin.run(EnovaPlugin.class, EnovaPlugin::start);
                 return plugin;
-            } catch (Exception | ServiceConfigurationError | LinkageError e) {
+            } catch (Throwable e) {
                 classLoader.close();
                 throw e;
             }
-        } catch (AppException e) {
+        } catch (AppException | VirtualMachineError e) {
             throw e;
-        } catch (Exception | ServiceConfigurationError | LinkageError e) {
+        } catch (Throwable e) {
             throw new AppException(
                     "Das Plug-in \"" + fileName + "\" konnte nicht gestartet werden.",
                     List.of(PluginHandle.causeDetail(e), new ErrorDetail("Datei", jar.toString())),
