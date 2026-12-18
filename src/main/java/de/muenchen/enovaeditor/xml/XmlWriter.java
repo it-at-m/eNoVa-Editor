@@ -4,6 +4,7 @@ import de.muenchen.enovaeditor.config.output.LineEnding;
 import de.muenchen.enovaeditor.config.output.OutputConfigLoader;
 import de.muenchen.enovaeditor.error.AppException;
 import de.muenchen.enovaeditor.error.ErrorDetail;
+import de.muenchen.enovaeditor.util.FileWriteUtil;
 import org.w3c.dom.Document;
 
 import javax.xml.XMLConstants;
@@ -19,15 +20,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AccessDeniedException;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.FileAlreadyExistsException;
-import java.nio.file.FileSystemException;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,38 +43,9 @@ public class XmlWriter {
         String formattedXml = serialize(document, transformer, lineEnding, targetPath);
 
         try {
-            writeSafely(targetPath, formattedXml, replaceExisting);
-
-        } catch (FileAlreadyExistsException e) {
-            throw writeException(
-                    "Die XML-Datei konnte nicht gespeichert werden, weil die Zieldatei bereits existiert.",
-                    targetPath,
-                    e
-            );
-        } catch (AccessDeniedException e) {
-            throw writeException(
-                    "Der Schreibzugriff auf die XML-Zieldatei wurde verweigert.",
-                    targetPath,
-                    e
-            );
-        } catch (NoSuchFileException e) {
-            throw writeException(
-                    "Die XML-Datei konnte nicht gespeichert werden, weil ein Bestandteil des Zielpfads nicht vorhanden ist.",
-                    targetPath,
-                    e
-            );
-        } catch (FileSystemException e) {
-            throw writeException(
-                    "Die XML-Datei konnte wegen eines Dateisystemfehlers nicht gespeichert werden.",
-                    targetPath,
-                    e
-            );
+            FileWriteUtil.writeSafely(targetPath, replaceExisting, out -> out.write(formattedXml.getBytes(StandardCharsets.UTF_8)));
         } catch (IOException e) {
-            throw writeException(
-                    "Die XML-Datei konnte nicht erfolgreich gespeichert werden.",
-                    targetPath,
-                    e
-            );
+            throw writeException(FileWriteUtil.failureMessage("Die XML-Datei", e), targetPath, e);
         }
     }
 
@@ -195,52 +159,5 @@ public class XmlWriter {
         String normalized = xml.replace("\r\n", "\n").replace("\r", "\n");
 
         return normalized.replace("\n", lineEnding.value());
-    }
-
-    private void writeSafely(Path targetPath, String xml, boolean replaceExisting) throws IOException {
-        Path directory = targetPath.toAbsolutePath().getParent();
-        Path tempFile = Files.createTempFile(directory, ".enova-", ".tmp");
-
-        try {
-            Files.writeString(
-                    tempFile,
-                    xml,
-                    StandardCharsets.UTF_8,
-                    StandardOpenOption.WRITE,
-                    StandardOpenOption.TRUNCATE_EXISTING
-            );
-
-            if (replaceExisting) {
-                replace(tempFile, targetPath);
-            } else {
-                if (Files.exists(targetPath)) {
-                    throw new FileAlreadyExistsException(targetPath.toString());
-                }
-
-                Files.move(tempFile, targetPath);
-            }
-
-        } catch (IOException | RuntimeException exception) {
-            try {
-                Files.deleteIfExists(tempFile);
-            } catch (IOException cleanupException) {
-                exception.addSuppressed(cleanupException);
-            }
-
-            throw exception;
-        }
-    }
-
-    private void replace(Path tempFile, Path targetPath) throws IOException {
-        try {
-            Files.move(
-                    tempFile,
-                    targetPath,
-                    StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(tempFile, targetPath, StandardCopyOption.REPLACE_EXISTING);
-        }
     }
 }
