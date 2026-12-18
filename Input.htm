@@ -513,43 +513,55 @@
 	  {{/each}}
 
 	  {{#each xpath:(tns:buchungsstelle/tns:auswahl_buchungsstelle[tns:erbbaurecht or tns:nutzungsrecht or tns:wegEinheit or tns:miteigentumP3GBO])[1]}}
-		<div class="andere_buchungsstelle">	
+		<div class="andere_buchungsstelle">
 	  {{/each}}
 		<div>
 			{{#each xpath:(tns:buchungsstelle/tns:auswahl_buchungsstelle/tns:erbbaurecht)}}
 				<span class="label">Erbbaurecht</span>
 			{{/each}}
 		</div>
-		
+
 		<div>
 			{{#each xpath:(tns:buchungsstelle/tns:auswahl_buchungsstelle/tns:nutzungsrecht)}}
 				<span class="label">Nutzungsrecht</span>
 			{{/each}}
 		</div>
-		
+
 		<div>
 			{{#each xpath:(tns:buchungsstelle/tns:auswahl_buchungsstelle/tns:wegEinheit)}}
-				<span class="label">WEG-Einheit:</span>{{xpath:tns:sondereigentum/tns:bezeichnung}}
+				<span class="label">WEG-Einheit:</span>
+				{{#each xpath:(tns:anteil/tns:auswahl_anteil)}} <!--Anteil optional-->
+					{{#each xpath:(tns:anteilNumerisch)}}
+						Anteil: {{xpath:tns:zaehler}}/{{xpath:tns:nenner}};
+					{{/each}}
+					{{xpath:tns:anteilSonstiges}}
+				{{/each}}
+				
+				{{xpath:tns:sondereigentum/tns:bezeichnung}}
 			{{/each}}
 		</div>
 		
 		<div>
-			{{#each xpath:(tns:buchungsstelle/tns:auswahl_buchungsstelle/tns:miteigentumP3GBO)}}
-				<span class="label">Miteigentum:</span>{{xpath:tns:anteil}}
+			{{#each xpath:(tns:buchungsstelle/tns:auswahl_buchungsstelle/tns:miteigentumP3GBO/tns:anteil/tns:auswahl_anteil)}} <!--Anteil verpflichtend-->
+				<span class="label">Miteigentum:</span>
+				{{#each xpath:(tns:anteilNumerisch)}}
+					Anteil: {{xpath:tns:zaehler}}/{{xpath:tns:nenner}};
+				{{/each}}
+				{{xpath:tns:anteilSonstiges}}
 			{{/each}}
 		</div>
 	  {{#each xpath:(tns:buchungsstelle/tns:auswahl_buchungsstelle[tns:erbbaurecht or tns:nutzungsrecht or tns:wegEinheit or tns:miteigentumP3GBO])[1]}}
 		</div>
 	  {{/each}}
-  
+
 		<div class="grundstueck-adresse">
-	  
-		  <div>	  
+
+		  <div>
 			{{#each xpath:tns:anschrift/tns:strasse}}
 				<span class="label">Straße/Hausnummer:</span>
 			{{/each}}
 			{{xpath:tns:anschrift/tns:strasse}}
-			{{xpath:tns:anschrift/tns:hausnummer}}		
+			{{xpath:tns:anschrift/tns:hausnummer}}
 		  </div>
 
 		  <div>
@@ -557,9 +569,9 @@
 				<span class="label">PLZ/Ort:</span>
 			{{/each}}
 			{{xpath:tns:anschrift/tns:postleitzahl}}
-			{{xpath:tns:anschrift/tns:ort}}	
-		  </div>  
-		  
+			{{xpath:tns:anschrift/tns:ort}}
+		  </div>
+
 		  {{#each xpath:(tns:weitereAngabenZumGrundstueck[tns:grundstuecksart])[1]}}
 			<div>
 			  <span class="label">Grundstücksart:</span>
@@ -575,7 +587,7 @@
 	</div>
 
     {{/each}}
-	
+
 	<!-- fachdaten gibt es genau einmal -->
 	<!-- artDesRechtsgeschaefts gibt 0 bis ein mal -->
 	<!-- Art und Freitext gibt es ebenfalls nur 0-1 mal -->
