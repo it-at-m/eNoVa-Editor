@@ -32,9 +32,9 @@ final class PluginHost {
             }
             try {
                 plugin.run(extensionPoint, call);
-            } catch (CancelledByUserException e) {
+            } catch (CancelledByUserException | VirtualMachineError e) {
                 throw e;
-            } catch (Exception | LinkageError e) {
+            } catch (Throwable e) {
                 throw new AppException(
                         "Das Plug-in \"" + plugin + "\" ist fehlgeschlagen.",
                         List.of(PluginHandle.causeDetail(e)),
@@ -50,7 +50,9 @@ final class PluginHost {
         for (PluginHandle plugin : plugins.reversed()) {
             try {
                 plugin.stop();
-            } catch (Exception | LinkageError ignored) {
+            } catch (VirtualMachineError e) {
+                throw e;
+            } catch (Throwable ignored) {
             }
         }
     }

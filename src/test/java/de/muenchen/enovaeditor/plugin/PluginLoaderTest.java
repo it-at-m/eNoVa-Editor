@@ -82,17 +82,23 @@ class PluginLoaderTest {
     }
 
     @Test
-    void reportsPluginFailingToStartAndLoadsTheOthers() throws IOException {
+    void reportsPluginFailingToStartAndLoadsTheOthers() throws Exception {
         writePluginJar("a-failing", FailingPlugin.class);
         writePluginJar("b-test", TestPlugin.class);
 
         List<PluginHandle> loaded = PluginLoader.load(home, problems::add);
 
-        assertEquals(1, loaded.size());
-        assertEquals(1, problems.size());
-        AppException problem = problems.getFirst();
-        assertTrue(problem.getMessage().contains("a-failing.jar"), problem.getMessage());
-        assertEquals("Einstellung ungültig", problem.details().getFirst().value());
+        try {
+            assertEquals(1, loaded.size());
+            assertEquals(1, problems.size());
+            AppException problem = problems.getFirst();
+            assertTrue(problem.getMessage().contains("a-failing.jar"), problem.getMessage());
+            assertEquals("Einstellung ungültig", problem.details().getFirst().value());
+        } finally {
+            for (PluginHandle plugin : loaded) {
+                plugin.stop();
+            }
+        }
     }
 
     @SafeVarargs
