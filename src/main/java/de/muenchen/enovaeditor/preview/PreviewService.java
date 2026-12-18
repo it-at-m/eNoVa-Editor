@@ -148,6 +148,8 @@ public class PreviewService {
             try {
                 // Eigener Ordner je Sitzung: unter POSIX nur für den Besitzer lesbar.
                 sessionTempDirectory = Files.createTempDirectory(baseDirectory, "eNoVA-Editor-");
+                // Vor den Dateien vorgemerkt, also zuletzt gelöscht; mit temp-Dateien darin bleibt er stehen.
+                sessionTempDirectory.toFile().deleteOnExit();
             } catch (IOException e) {
                 throw new AppException(
                         "Der Temp-Ordner konnte nicht angelegt werden.",
