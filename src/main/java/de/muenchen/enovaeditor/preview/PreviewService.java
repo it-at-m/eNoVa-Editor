@@ -73,10 +73,15 @@ public class PreviewService {
             savedFiles.add(new ErrorDetail("HTML-Datei", htmlFile.toString()));
         }
 
-        if (view.pdf().storage() != PreviewConfig.Storage.NONE) {
+        if (view.pdf().storage() != PreviewConfig.Storage.NONE || view.pdf().show()) {
             try {
                 pdfFile = writePdf(html, defaultHtmlPath, view.pdf().storage());
-                savedFiles.add(new ErrorDetail("PDF-Datei", pdfFile.toString()));
+
+                if (view.pdf().storage() == PreviewConfig.Storage.NONE) {
+                    pdfFile.toFile().deleteOnExit();
+                } else {
+                    savedFiles.add(new ErrorDetail("PDF-Datei", pdfFile.toString()));
+                }
             } catch (AppException exception) {
                 warnings.add(new Warning(
                         pdfFailureTitle,

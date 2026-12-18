@@ -192,28 +192,16 @@ public class MainController {
         openedDocument.set(null);
         openedXmlPath = null;
 
-        String renderedHtml = null;
-        Path outputHtml = null;
-        Path outputHtmlPath = null;
+        Document document;
 
         try {
-            Document document = xmlLoader.load(selectedFile);
+            document = xmlLoader.load(selectedFile);
 
             checker.check(document);
 
             int anzahlFlurstuecke = flurstueckSplitter.countFlurstuecke(document);
 
             List<Node> requests = ersuchenSachentscheidungReader.read(document);
-
-            if (!previewConfig.input().disabled()) {
-                TemplateSource inputTemplate = templateLoader.loadInputTemplate();
-
-                renderedHtml = templateRenderer.render(inputTemplate, document);
-
-                outputHtmlPath = OutputPathUtil.createOutputPath(selectedXmlPath, ".htm");
-
-                outputHtml = previewService.writeStoredHtml(renderedHtml, outputHtmlPath, previewConfig.input());
-            }
 
             createDecisionFields(requests);
 
@@ -232,37 +220,25 @@ public class MainController {
             clearFormFields();
             clearDecisionUi();
 
-            List<ErrorDetail> context = new ArrayList<>();
-            context.add(new ErrorDetail("Ausgewählte Datei", selectedXmlPath.toString()));
-
-            if (outputHtml != null) {
-                context.add(new ErrorDetail("Gespeicherte HTML-Datei", outputHtml.toString()));
-            }
-
             ProblemDialog.show(
                     Alert.AlertType.ERROR,
                     "Datei kann nicht verarbeitet werden",
                     "Die ausgewählte XML-Datei wurde nicht in das Formular übernommen.",
                     exception,
-                    context
+                    List.of(new ErrorDetail("Ausgewählte Datei", selectedXmlPath.toString()))
             );
             return;
         }
 
-        if (previewConfig.input().disabled()) {
-            return;
-        }
-
-        // Erst wenn die Nachricht im Formular steht, damit eine PDF-Warnung nicht wie ein Abbruch wirkt.
-        showPreview(
-                previewService.finish(
-                        renderedHtml,
-                        outputHtml,
-                        outputHtmlPath,
-                        previewConfig.input(),
-                        "Eingangsvorschau gespeichert – PDF fehlgeschlagen",
-                        List.of()
-                ),
+        // Erst wenn die Nachricht im Formular steht, damit eine Vorschau-Warnung nicht wie ein Abbruch wirkt.
+        createPreview(
+                templateLoader::loadInputTemplate,
+                document,
+                OutputPathUtil.createOutputPath(selectedXmlPath, ".htm"),
+                previewConfig.input(),
+                "Nachricht geöffnet",
+                "Die Nachricht wurde in das Formular übernommen.",
+                List.of(),
                 "Die Vorschau wurde gespeichert. Öffnen Sie die Datei bei Bedarf manuell."
         );
     }
@@ -302,40 +278,68 @@ public class MainController {
             return;
         }
 
-        if (previewConfig.answer().disabled()) {
+        createPreview(
+                templateLoader::loadOutputTemplate,
+                answerDocument,
+                outputPaths.htmlPath(),
+                previewConfig.answer(),
+                "Antwort gespeichert",
+                "Die Antwort-XML wurde erfolgreich gespeichert.",
+                List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString())),
+                "Die Antwort-XML und die Vorschau wurden gespeichert. Öffnen Sie die Datei bei Bedarf manuell."
+        );
+    }
+
+    private interface TemplateLoading {
+        TemplateSource load() throws AppException;
+    }
+
+    private void createPreview(
+            TemplateLoading template,
+            Document document,
+            Path htmlPath,
+            PreviewConfig.View view,
+            String done,
+            String doneText,
+            List<ErrorDetail> alreadySaved,
+            String workflowHint
+    ) {
+        if (view.disabled()) {
             return;
         }
 
-        String renderedOutputHtml;
-        Path outputHtml;
+        String html;
 
         try {
-            TemplateSource outputTemplate = templateLoader.loadOutputTemplate();
-
-            renderedOutputHtml = templateRenderer.render(outputTemplate, answerDocument);
-
-            outputHtml = previewService.writeStoredHtml(renderedOutputHtml, outputPaths.htmlPath(), previewConfig.answer());
+            html = templateRenderer.render(template.load(), document);
         } catch (Exception exception) {
             ProblemDialog.show(
                     Alert.AlertType.WARNING,
-                    "Antwort gespeichert – HTML-Ansicht fehlgeschlagen",
-                    "Die Antwort-XML wurde erfolgreich gespeichert. Die HTML-Ansicht konnte nicht erstellt werden.",
+                    done + " – Vorschau fehlgeschlagen",
+                    doneText + " Die Vorschau konnte nicht erstellt werden.",
                     exception,
-                    List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString()))
+                    alreadySaved
             );
             return;
         }
 
+        Path storedHtml = null;
+
+        try {
+            storedHtml = previewService.writeStoredHtml(html, htmlPath, view);
+        } catch (AppException exception) {
+            ProblemDialog.show(
+                    Alert.AlertType.WARNING,
+                    done + " – HTML-Datei fehlgeschlagen",
+                    doneText + " Die HTML-Datei konnte nicht gespeichert werden.",
+                    exception,
+                    alreadySaved
+            );
+        }
+
         showPreview(
-                previewService.finish(
-                        renderedOutputHtml,
-                        outputHtml,
-                        outputPaths.htmlPath(),
-                        previewConfig.answer(),
-                        "Antwort gespeichert – PDF fehlgeschlagen",
-                        List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString()))
-                ),
-                "Die Antwort-XML und die Vorschau wurden gespeichert. Öffnen Sie die Datei bei Bedarf manuell."
+                previewService.finish(html, storedHtml, htmlPath, view, done + " – PDF fehlgeschlagen", alreadySaved),
+                workflowHint
         );
     }
 

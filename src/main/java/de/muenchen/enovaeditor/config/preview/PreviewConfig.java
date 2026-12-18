@@ -23,9 +23,8 @@ public record PreviewConfig(View input, View answer) {
 
     public record View(Target html, Target pdf) {
 
-        // PDF none mit Anzeige lehnt der Loader ab, also entsteht hier keine Datei.
         public boolean disabled() {
-            return html.storage() == Storage.NONE && !html.show() && pdf.storage() == Storage.NONE;
+            return html.storage() == Storage.NONE && !html.show() && pdf.storage() == Storage.NONE && !pdf.show();
         }
     }
 }

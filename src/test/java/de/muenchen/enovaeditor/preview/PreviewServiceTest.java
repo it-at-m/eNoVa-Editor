@@ -95,6 +95,17 @@ class PreviewServiceTest {
     }
 
     @Test
+    void pdfWithoutStorageButWithDisplayIsWrittenOnlyForDisplay() throws Exception {
+        PreviewService.Result result = run(view(Storage.INPUT_FOLDER, false, Storage.NONE, true));
+
+        Path temporaryPdf = onlySessionFolder().resolve(pdfPath.getFileName());
+        assertTrue(Files.exists(temporaryPdf));
+        assertEquals(List.of(htmlPath), files(inputFolder));
+        assertEquals(List.of(temporaryPdf), result.filesToShow());
+        assertEquals(List.of("HTML-Datei"), labels(result.savedFiles()));
+    }
+
+    @Test
     void nothingStoredOrShownWritesNoFile() throws Exception {
         PreviewService.Result result = run(view(Storage.NONE, false, Storage.NONE, false));
 

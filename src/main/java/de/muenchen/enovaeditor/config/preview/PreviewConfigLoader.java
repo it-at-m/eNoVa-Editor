@@ -96,19 +96,7 @@ public class PreviewConfigLoader {
             );
         }
 
-        boolean show = showValue.equals("true");
-
-        if (elementName.equals("pdf") && storage == PreviewConfig.Storage.NONE && show) {
-            throw invalidConfig(
-                    configFile,
-                    "PDF kann nicht angezeigt werden, weil in der config-Datei " + CONFIG_FILE
-                            + " die Speicherung deaktiviert wurde.",
-                    new ErrorDetail("Element", elementPath),
-                    new ErrorDetail("Wert", "storage=\"none\" show=\"true\"")
-            );
-        }
-
-        return new PreviewConfig.Target(storage, show);
+        return new PreviewConfig.Target(storage, showValue.equals("true"));
     }
 
     private static Map<String, Element> childElements(
