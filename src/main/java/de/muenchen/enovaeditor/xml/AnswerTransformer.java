@@ -28,7 +28,7 @@ public class AnswerTransformer {
     public Document transform(Document document, AnswerParameters parameters) throws AppException {
         Path xsltPath = ApplicationFileUtil.resolveReadableFile(RULE_FILE);
 
-        StreamSource xsltSource = new StreamSource(xsltPath.toFile());
+        StreamSource xsltSource = new StreamSource(xsltPath.toUri().toASCIIString());
 
         Transformer transformer;
 
