@@ -278,6 +278,14 @@
 				<tns:lfdNummer>6</tns:lfdNummer>
 				<tns:auswahl_buchungsstelle>
 					<tns:wegEinheit>
+						<tns:anteil>
+							<tns:auswahl_anteil>
+								<tns:anteilNumerisch>
+									<tns:zaehler>2</tns:zaehler>
+									<tns:nenner>3</tns:nenner>
+								</tns:anteilNumerisch>
+							</tns:auswahl_anteil>
+						</tns:anteil>
 						<tns:sondereigentum>
 							<tns:bezeichnung>Wohnung</tns:bezeichnung>
 						</tns:sondereigentum>
