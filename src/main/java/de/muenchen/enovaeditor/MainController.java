@@ -9,10 +9,13 @@ import de.muenchen.enovaeditor.config.ApplicationPaths;
 import de.muenchen.enovaeditor.config.SenderConfigLoader;
 import de.muenchen.enovaeditor.config.caseworker.CaseworkerConfigLoader;
 import de.muenchen.enovaeditor.config.caseworker.CaseworkerDialog;
+import de.muenchen.enovaeditor.config.caseworker.CaseworkerStore;
 import de.muenchen.enovaeditor.config.caseworker.CaseworkerEntry;
 import de.muenchen.enovaeditor.config.decision.DecisionConfigLoader;
 import de.muenchen.enovaeditor.config.manufacturer.ManufacturerInfo;
 import de.muenchen.enovaeditor.config.manufacturer.ManufacturerInfoLoader;
+import de.muenchen.enovaeditor.config.settings.SettingsDialog;
+import de.muenchen.enovaeditor.config.settings.SettingsStore;
 import de.muenchen.enovaeditor.config.state.EditorStateStore;
 import de.muenchen.enovaeditor.error.AppException;
 import de.muenchen.enovaeditor.error.ErrorDetail;
@@ -765,6 +768,87 @@ public class MainController {
     }
 
     @FXML
+    protected void onSettingsClick() {
+        openSettings(null);
+    }
+
+    /**
+     * Öffnet beim ersten Start die Einstellungen, solange noch der Platzhalter als Absender eingetragen ist.
+     * Ohne Schreibrechte im Programmverzeichnis ist das Aufgabe der IT, dann erscheint nichts.
+     */
+    public void offerInitialSetup() {
+        if (!SettingsStore.SENDER_PLACEHOLDER.equals(senderName)) {
+            return;
+        }
+
+        try {
+            if (!new SettingsStore().isWritable()) {
+                return;
+            }
+        } catch (AppException exception) {
+            return;
+        }
+
+        openSettings("Willkommen beim eNoVA-Editor! Bitte tragen Sie einmalig den Namen Ihrer Behörde bzw. "
+                + "Kommune ein und prüfen Sie den Reiter „Sachbearbeiter*innen“ – die mitgelieferte Liste "
+                + "enthält nur Beispiele. Alle Angaben können Sie später über „Einstellungen“ ändern.");
+    }
+
+    private void openSettings(String introText) {
+        boolean saved;
+
+        try {
+            saved = SettingsDialog.show(
+                    fileStatusLabel.getScene().getWindow(),
+                    new SettingsStore(),
+                    introText
+            );
+        } catch (Exception exception) {
+            ProblemDialog.show(
+                    Alert.AlertType.ERROR,
+                    "Einstellungen können nicht geöffnet werden",
+                    "Die Einstellungen bleiben unverändert.",
+                    exception,
+                    List.of()
+            );
+            return;
+        }
+
+        if (!saved) {
+            return;
+        }
+
+        try {
+            loadSenderName();
+        } catch (Exception exception) {
+            ProblemDialog.show(
+                    Alert.AlertType.ERROR,
+                    "Absender konnte nicht geladen werden",
+                    "Bitte prüfen Sie die Einstellungen.",
+                    exception,
+                    List.of()
+            );
+        }
+
+        try {
+            loadCaseworkers();
+        } catch (Exception exception) {
+            caseworkersFile = null;
+            showCaseworkers(List.of());
+
+            ProblemDialog.show(
+                    Alert.AlertType.ERROR,
+                    "Sachbearbeiter*innen konnten nicht geladen werden",
+                    "Die Auswahl der Sachbearbeiter*innen bleibt leer.",
+                    exception,
+                    List.of()
+            );
+        }
+
+        HelpLink.configure(helpLink);
+    }
+
+    @FXML
     protected void onKontaktdatenClick() {
         boolean saved;
 
@@ -772,7 +856,7 @@ public class MainController {
             saved = CaseworkerDialog.show(
                     fileStatusLabel.getScene().getWindow(),
                     userCaseworkersFile(),
-                    loadTelekommunikationsarten()
+                    CaseworkerStore.loadTelekommunikationsarten()
             );
         } catch (Exception exception) {
             ProblemDialog.show(
@@ -954,14 +1038,6 @@ public class MainController {
         if (isPersonalContactLoaded() && caseworkerComboBox.getItems().size() == 1) {
             caseworkerComboBox.setValue(caseworkerComboBox.getItems().getFirst());
         }
-    }
-
-    private List<CodelistEntry> loadTelekommunikationsarten() throws AppException {
-        CodelistConfig config = new CodelistConfig();
-        CodelistDefinition definition = config.get("telekommunikationsart");
-        Path codelistFile = resolveCodelistFile(definition);
-
-        return new GenericodeReader().readAll(codelistFile, definition);
     }
 
     private void loadDecisions() throws AppException {

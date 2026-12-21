@@ -1,6 +1,8 @@
 package de.muenchen.enovaeditor;
 
 import de.muenchen.enovaeditor.config.manufacturer.ManufacturerInfoLoader;
+import de.muenchen.enovaeditor.config.settings.SettingsDialog;
+import de.muenchen.enovaeditor.config.settings.SettingsStore;
 import de.muenchen.enovaeditor.error.ProblemDialog;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -22,8 +24,16 @@ public class EnovaEditorApplication extends Application {
     private static final double INITIAL_WIDTH = 800;
     private static final double INITIAL_HEIGHT = 600;
 
+    /** Startparameter für den reinen Einstellungs-Modus (siehe eNoVA-einstellungen.cmd). */
+    public static final String SETTINGS_ARGUMENT = "--einstellungen";
+
     @Override
     public void start(Stage stage) {
+        if (getParameters().getRaw().contains(SETTINGS_ARGUMENT)) {
+            startSettingsOnly();
+            return;
+        }
+
         try {
             FXMLLoader fxmlLoader =
                     new FXMLLoader(EnovaEditorApplication.class.getResource("main-view.fxml"));
@@ -72,6 +82,8 @@ public class EnovaEditorApplication extends Application {
             stage.setScene(scene);
             stage.show();
 
+            Platform.runLater(controller::offerInitialSetup);
+
         } catch (Exception exception) {
             ProblemDialog.show(
                     Alert.AlertType.ERROR,
@@ -80,6 +92,54 @@ public class EnovaEditorApplication extends Application {
                     exception,
                     List.of()
             );
+            Platform.exit();
+        }
+    }
+
+    /**
+     * Öffnet nur den Dialog „Einstellungen“ und beendet das Programm danach wieder.
+     */
+    private void startSettingsOnly() {
+        try {
+            Image icon = new Image(
+                    Objects.requireNonNull(
+                            EnovaEditorApplication.class.getResourceAsStream("icon.png"),
+                            "icon.png not found"
+                    )
+            );
+
+            Window.getWindows().addListener((ListChangeListener<Window>) change -> {
+                while (change.next()) {
+                    for (Window window : change.getAddedSubList()) {
+                        if (window instanceof Stage dialogStage) {
+                            dialogStage.getIcons().setAll(icon);
+                        }
+                    }
+                }
+            });
+
+            boolean saved = SettingsDialog.show(
+                    null,
+                    new SettingsStore(),
+                    "Hier stellen Sie den eNoVA-Editor ein. Die Änderungen gelten beim nächsten Start des Editors."
+            );
+
+            if (saved) {
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Einstellungen");
+                alert.setHeaderText(null);
+                alert.setContentText("Die Einstellungen wurden gespeichert.");
+                alert.showAndWait();
+            }
+        } catch (Exception exception) {
+            ProblemDialog.show(
+                    Alert.AlertType.ERROR,
+                    "Einstellungen können nicht geöffnet werden",
+                    "Die Einstellungen bleiben unverändert.",
+                    exception,
+                    List.of()
+            );
+        } finally {
             Platform.exit();
         }
     }
