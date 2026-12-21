@@ -42,12 +42,14 @@ public final class HelpLink {
                 url = DEFAULT_URL;
             }
 
-            URI uri = URI.create(url);
-            if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                    || uri.getHost() == null) {
+            URI uri;
+            try {
+                uri = parseUrl(url);
+            } catch (IllegalArgumentException e) {
                 throw new AppException(
                         "help.url muss eine vollständige HTTP- oder HTTPS-Adresse enthalten.",
-                        List.of(new ErrorDetail("Datei", configFile.toString()), new ErrorDetail("Wert", url))
+                        List.of(new ErrorDetail("Datei", configFile.toString()), new ErrorDetail("Wert", url)),
+                        e
                 );
             }
 
@@ -58,6 +60,20 @@ public final class HelpLink {
             ProblemDialog.show(Alert.AlertType.WARNING, "Hilfe nicht verfügbar",
                     "Bitte prüfen Sie help.url in help-config.properties.", exception, List.of());
         }
+    }
+
+    /**
+     * Prüft eine Hilfe-Adresse.
+     *
+     * @throws IllegalArgumentException wenn die Adresse keine vollständige HTTP- oder HTTPS-Adresse ist
+     */
+    public static URI parseUrl(String url) {
+        URI uri = URI.create(url);
+        if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                || uri.getHost() == null) {
+            throw new IllegalArgumentException("Keine vollständige HTTP- oder HTTPS-Adresse: " + url);
+        }
+        return uri;
     }
 
     private static void open(URI uri) {

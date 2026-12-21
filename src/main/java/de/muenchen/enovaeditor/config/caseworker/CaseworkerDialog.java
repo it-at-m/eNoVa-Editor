@@ -4,9 +4,7 @@ import de.muenchen.enovaeditor.codelist.CodelistEntry;
 import de.muenchen.enovaeditor.error.AppException;
 import de.muenchen.enovaeditor.error.ErrorDetail;
 import de.muenchen.enovaeditor.error.ProblemDialog;
-import de.muenchen.enovaeditor.xml.XPathReader;
 import de.muenchen.enovaeditor.xml.XmlLoader;
-import de.muenchen.enovaeditor.xml.XmlWriter;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,20 +30,17 @@ import javafx.util.StringConverter;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.xpath.XPathExpressionException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 public final class CaseworkerDialog {
 
     private static final String XJUSTIZ_NAMESPACE = "http://www.xjustiz.de";
-    private static final String XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
 
     private static final List<String> ALLOWED_TELEKOMMUNIKATIONSARTEN = List.of("001", "002", "003", "004", "007");
     private static final String TELEKOMMUNIKATIONSART_EMAIL = "001";
@@ -78,6 +73,12 @@ public final class CaseworkerDialog {
     private final Path userFile;
     private final List<CodelistEntry> telekommunikationsarten;
 
+    // Listen-Modus (Einstellungen): bearbeitet einen Eintrag der zentralen caseworkers.xml im Speicher.
+    private final boolean listMode;
+    private final Element originalEntry;
+    private final Set<String> takenNames;
+    private final TextField anzeigenameField = new TextField();
+
     private final Dialog<ButtonType> dialog = new Dialog<>();
     private final VBox telekommunikationRows = new VBox(10);
 
@@ -99,13 +100,19 @@ public final class CaseworkerDialog {
     private CaseworkerDialog(
             Document document,
             Path userFile,
-            List<CodelistEntry> telekommunikationsarten
+            List<CodelistEntry> telekommunikationsarten,
+            boolean listMode,
+            Element originalEntry,
+            Set<String> takenNames
     ) {
         this.document = document;
         this.userFile = userFile;
         this.telekommunikationsarten = telekommunikationsarten.stream()
                 .filter(entry -> ALLOWED_TELEKOMMUNIKATIONSARTEN.contains(entry.code()))
                 .toList();
+        this.listMode = listMode;
+        this.originalEntry = originalEntry;
+        this.takenNames = takenNames;
     }
 
     public static boolean show(
@@ -116,20 +123,42 @@ public final class CaseworkerDialog {
 
         Document document = userFile != null && Files.exists(userFile)
                 ? new XmlLoader().load(userFile.toFile())
-                : createEmptyDocument();
+                : CaseworkerStore.createEmptyDocument();
 
-        CaseworkerDialog caseworkerDialog = new CaseworkerDialog(document, userFile, telekommunikationsarten);
+        CaseworkerDialog caseworkerDialog = new CaseworkerDialog(
+                document, userFile, telekommunikationsarten, false, null, Set.of());
+
+        return caseworkerDialog.showAndWait(owner);
+    }
+
+    /**
+     * Bearbeitet einen Eintrag einer Sachbearbeiter-Liste im Speicher (ohne zu speichern).
+     * Erst bei „Übernehmen“ wird der Eintrag im Dokument ersetzt bzw. angehängt.
+     *
+     * @param entry      vorhandener Eintrag oder {@code null} für einen neuen Eintrag
+     * @param takenNames bereits vergebene Namen der anderen Einträge
+     * @return {@code true}, wenn der Eintrag übernommen wurde
+     */
+    public static boolean editListEntry(
+            Window owner,
+            Document document,
+            Element entry,
+            List<CodelistEntry> telekommunikationsarten,
+            Set<String> takenNames
+    ) {
+        CaseworkerDialog caseworkerDialog = new CaseworkerDialog(
+                document, null, telekommunikationsarten, true, entry, takenNames);
 
         return caseworkerDialog.showAndWait(owner);
     }
 
     private boolean showAndWait(Window owner) {
         dialog.initOwner(owner);
-        dialog.setTitle("Kontaktdaten");
+        dialog.setTitle(listMode ? "Sachbearbeiter*in" : "Kontaktdaten");
         dialog.setHeaderText(null);
         dialog.setResizable(true);
 
-        ButtonType saveButtonType = new ButtonType("Speichern", ButtonBar.ButtonData.OK_DONE);
+        ButtonType saveButtonType = new ButtonType(listMode ? "Übernehmen" : "Speichern", ButtonBar.ButtonData.OK_DONE);
         ButtonType cancelButtonType = new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
         dialog.getDialogPane().getButtonTypes().setAll(saveButtonType, cancelButtonType);
 
@@ -149,10 +178,16 @@ public final class CaseworkerDialog {
             }
         });
 
-        entry = firstEntry();
+        if (listMode) {
+            // Auf einer Kopie arbeiten, damit „Abbrechen“ nichts verändert.
+            entry = originalEntry != null ? (Element) originalEntry.cloneNode(true) : createEntry();
+        } else {
+            entry = firstEntry();
 
-        if (entry == null) {
-            entry = createEntry();
+            if (entry == null) {
+                entry = createEntry();
+                document.getDocumentElement().appendChild(entry);
+            }
         }
 
         fillForm();
@@ -163,6 +198,18 @@ public final class CaseworkerDialog {
     private Node createContent() {
         VBox form = new VBox(15, createNameGrid(), createGroup("Anschrift", createAnschriftGrid()),
                 createGroup("Telekommunikation", createTelekommunikationBox()));
+
+        if (listMode) {
+            GridPane displayNameGrid = createFormGrid();
+            addRow(displayNameGrid, 0, "Name in der Auswahl:", anzeigenameField);
+            anzeigenameField.setPromptText("leer = Vorname Nachname, z. B. „Bürgermeister“");
+            anzeigenameField.textProperty().addListener((observable, oldValue, newValue) -> {
+                if (isEditing()) {
+                    dirty = true;
+                }
+            });
+            form.getChildren().addFirst(displayNameGrid);
+        }
 
         ScrollPane formScrollPane = new ScrollPane(form);
         formScrollPane.setFitToWidth(true);
@@ -283,6 +330,12 @@ public final class CaseworkerDialog {
         try {
             Element vollerName = vollerName(entry);
             Element anschrift = child(natuerlichePerson(entry), "anschrift");
+
+            if (listMode && originalEntry != null) {
+                String name = entry.getAttribute("name");
+                String defaultName = text(vollerName, "vorname") + " " + text(vollerName, "nachname");
+                anzeigenameField.setText(name.equals(defaultName) ? "" : name);
+            }
 
             vornameField.setText(text(vollerName, "vorname"));
             titelField.setText(text(vollerName, "titel"));
@@ -425,8 +478,6 @@ public final class CaseworkerDialog {
         auswahlBeteiligter.appendChild(natuerlichePerson);
         newEntry.appendChild(auswahlBeteiligter);
 
-        document.getDocumentElement().appendChild(newEntry);
-
         return newEntry;
     }
 
@@ -445,7 +496,35 @@ public final class CaseworkerDialog {
 
         // Der Name dient der Antworterzeugung als Schlüssel des Eintrags.
         Element vollerName = vollerName(entry);
-        entry.setAttribute("name", text(vollerName, "vorname").trim() + " " + text(vollerName, "nachname").trim());
+        String defaultName = text(vollerName, "vorname").trim() + " " + text(vollerName, "nachname").trim();
+
+        if (listMode) {
+            String name = anzeigenameField.getText().strip();
+            name = name.isEmpty() ? defaultName : name;
+
+            if (takenNames.contains(name)) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.initOwner(dialog.getDialogPane().getScene().getWindow());
+                alert.setTitle("Name bereits vergeben");
+                alert.setHeaderText(null);
+                alert.setContentText("Der Name „" + name + "“ ist bereits vergeben. "
+                        + "Bitte tragen Sie unter „Name in der Auswahl“ einen anderen Namen ein.");
+                alert.showAndWait();
+                return false;
+            }
+
+            entry.setAttribute("name", name);
+
+            if (originalEntry != null) {
+                originalEntry.getParentNode().replaceChild(entry, originalEntry);
+            } else {
+                document.getDocumentElement().appendChild(entry);
+            }
+
+            return true;
+        }
+
+        entry.setAttribute("name", defaultName);
 
         try {
             writeUserFile();
@@ -518,26 +597,7 @@ public final class CaseworkerDialog {
             );
         }
 
-        removeWhitespaceTextNodes();
-
-        new XmlWriter().write(document, userFile.toFile(), true);
-    }
-
-    // XmlWriter rückt ein und behält vorhandene Leerzeichen; sonst wächst die Datei bei jedem Speichern.
-    private void removeWhitespaceTextNodes() throws AppException {
-        document.normalize();
-
-        try {
-            for (org.w3c.dom.Node node : new XPathReader().findNodes(document, "//text()[normalize-space()='']")) {
-                node.getParentNode().removeChild(node);
-            }
-        } catch (XPathExpressionException e) {
-            throw new AppException(
-                    "Die Kontaktdaten konnten nicht für das Speichern aufbereitet werden.",
-                    List.of(new ErrorDetail("Datei", userFile.toString())),
-                    e
-            );
-        }
+        CaseworkerStore.write(document, userFile);
     }
 
     private boolean confirmDiscard() {
@@ -655,25 +715,5 @@ public final class CaseworkerDialog {
         }
 
         return elements;
-    }
-
-    private static Document createEmptyDocument() throws AppException {
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setNamespaceAware(true);
-
-            Document document = factory.newDocumentBuilder().newDocument();
-            Element root = document.createElement("caseworkers");
-            root.setAttributeNS(XMLNS_NAMESPACE, "xmlns:tns", XJUSTIZ_NAMESPACE);
-            document.appendChild(root);
-
-            return document;
-        } catch (ParserConfigurationException e) {
-            throw new AppException(
-                    "Die Kontaktdaten konnten nicht angelegt werden.",
-                    List.of(),
-                    e
-            );
-        }
     }
 }

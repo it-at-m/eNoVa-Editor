@@ -156,6 +156,7 @@ eNoVA-editor/
 ├── help-config.properties
 ├── answer-transform.xsl
 ├── schriftgutobjekte.xml
+├── eNoVA-einstellungen.cmd (Windows) oder eNoVA-einstellungen.sh (Linux)
 └── eNoVA-editor.cmd (Windows) oder eNoVA-editor.sh (Linux)
     </pre>
 
@@ -186,8 +187,31 @@ eNoVA-editor/
 
     <h2>3. Absender konfigurieren</h2>
 
+    <div class="notice">
+        <strong>Ohne XML-Kenntnisse:</strong> Über die Schaltfläche <em>Einstellungen</em>
+        oben rechts lassen sich der Absender, die Zeilenenden der XML-Ausgabe (Abschnitt 6),
+        die Adresse der Online-Hilfe und die Sachbearbeiter*innen (Abschnitt 4, zentrale Liste
+        oder eigene Kontaktdaten) direkt im eNoVA-Editor eintragen. Ist noch der
+        Platzhalter eingetragen, öffnet sich der Dialog beim ersten Start automatisch.
+        Gespeichert wird in dieselben Dateien im Installationsverzeichnis, die unten beschrieben sind.
+        Dafür werden Schreibrechte auf das Installationsverzeichnis benötigt; ohne diese Rechte
+        (z.&nbsp;B. unter <code>C:\Program Files</code>) zeigt der Dialog die Werte nur an.
+        <br><br>
+        Für die Einrichtung gibt es zusätzlich <code>eNoVA-einstellungen.cmd</code>
+        (Linux: <code>eNoVA-einstellungen.sh</code>): Ein Doppelklick öffnet nur das Fenster
+        „Einstellungen“. Fehlen unter Windows die Schreibrechte, fragt die Datei einmalig nach
+        Administratorrechten.
+        <br><br>
+        <strong>Auf weitere Rechner übertragen:</strong> Mit <em>Exportieren …</em> werden die
+        Einstellungen (inklusive der zentralen Sachbearbeiter-Liste) als ZIP-Datei gespeichert.
+        Auf dem anderen Rechner übernimmt <em>Importieren …</em> diese Datei; die bisherigen
+        Dateien werden dabei als <code>*.vor-import</code> gesichert. Die ZIP-Datei enthält die
+        gewohnten Konfigurationsdateien und kann von der IT auch von Hand entpackt werden.
+        Wer die Konfiguration zentral steuern möchte, kann die Dateien weiterhin direkt bearbeiten.
+    </div>
+
     <p>
-        Öffnen Sie die Datei <code>sender-config.xml</code>.
+        Alternativ öffnen Sie die Datei <code>sender-config.xml</code>.
     </p>
 
     <p>

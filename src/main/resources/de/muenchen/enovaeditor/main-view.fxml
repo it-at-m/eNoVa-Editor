@@ -52,6 +52,17 @@
                     </HBox.margin>
                 </Label>
 
+                <Button
+                        fx:id="settingsButton"
+                        text="Einstellungen"
+                        minWidth="-Infinity"
+                        onAction="#onSettingsClick"
+                        accessibleHelp="Öffnet die Einstellungen, z. B. den Namen der Behörde.">
+                    <tooltip>
+                        <Tooltip text="Absender, XML-Ausgabe und Hilfe-Adresse einstellen"/>
+                    </tooltip>
+                </Button>
+
                 <Hyperlink
                         fx:id="helpLink"
                         text="Hilfe"
