@@ -1,0 +1,35 @@
+package de.muenchen.enovaeditor.plugin.api;
+
+/**
+ * Einstiegspunkt eines Plug-ins; was es tut, bestimmen die Erweiterungspunkte, die es zusätzlich implementiert,
+ * z. B. {@link AnswerProcessor}.
+ * <p>
+ * Ein Plug-in ist ein JAR im Ordner {@code plugins} des Programmverzeichnisses, das seine Bibliotheken enthält und
+ * seine Implementierung über {@link java.util.ServiceLoader} registriert. Jedes JAR im Ordner enthält genau ein
+ * Plug-in.
+ * <p>
+ * Ein Plug-in sieht nur dieses Paket und die mitgelieferte Java-Laufzeit, nicht die Klassen und Bibliotheken des
+ * Editors. Es läuft mit den Rechten des Benutzers.
+ * <p>
+ * Dieses Paket ändert sich nur abwärtskompatibel.
+ */
+public interface EnovaPlugin {
+
+    /**
+     * Wird einmal beim Start des Editors aufgerufen und muss schnell zurückkehren, also ohne Dialoge und ohne
+     * Zugriffe auf andere Systeme.
+     *
+     * @throws Exception wenn das Plug-in nicht arbeiten kann; der Editor meldet das, ruft {@link #stop()} nicht auf
+     * und arbeitet ohne das Plug-in weiter
+     */
+    default void start() throws Exception {
+    }
+
+    /**
+     * Wird einmal beim Beenden des Editors aufgerufen, auch wenn ein Erweiterungspunkt in einem anderen Thread noch
+     * läuft; dieser Thread wird unterbrochen. Gibt alles frei, was das Plug-in belegt, z. B. Threads, Server und
+     * Dialoge, und muss schnell zurückkehren. Fehler ignoriert der Editor.
+     */
+    default void stop() throws Exception {
+    }
+}
