@@ -30,28 +30,28 @@ public class PdfWriter {
 
     public Path write(String html, String baseUri, Path pdfFile) throws AppException {
 
-        PdfRendererBuilder builder = new PdfRendererBuilder();
-
-        // PDF/A erlaubt nur eingebettete Schriften; DejaVu ersetzt jeden Schriftnamen der Vorlagen.
-        for (Font font : FONTS) {
-            Path fontFile = ApplicationFileUtil.resolveReadableFile(font.file());
-
-            builder.useFont(
-                    fontFile.toFile(),
-                    "DejaVu Sans",
-                    font.weight(),
-                    font.style(),
-                    true,
-                    EnumSet.of(FSFontUseCase.FALLBACK_PRE)
-            );
-        }
-
-        builder.usePdfAConformance(PdfAConformance.PDFA_2_A);
-        builder.useColorProfile(ICC_Profile.getInstance(ColorSpace.CS_sRGB).getData());
-
-        builder.withW3cDocument(new W3CDom().fromJsoup(Jsoup.parse(html, baseUri)), baseUri);
-
         try {
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+
+            // PDF/A erlaubt nur eingebettete Schriften; DejaVu ersetzt jeden Schriftnamen der Vorlagen.
+            for (Font font : FONTS) {
+                Path fontFile = ApplicationFileUtil.resolveReadableFile(font.file());
+
+                builder.useFont(
+                        fontFile.toFile(),
+                        "DejaVu Sans",
+                        font.weight(),
+                        font.style(),
+                        true,
+                        EnumSet.of(FSFontUseCase.FALLBACK_PRE)
+                );
+            }
+
+            builder.usePdfAConformance(PdfAConformance.PDFA_2_A);
+            builder.useColorProfile(ICC_Profile.getInstance(ColorSpace.CS_sRGB).getData());
+
+            builder.withW3cDocument(new W3CDom().fromJsoup(Jsoup.parse(html, baseUri)), baseUri);
+
             FileWriteUtil.writeSafely(pdfFile, false, out -> {
                 builder.toStream(out);
                 builder.run();

@@ -61,7 +61,7 @@ public class PreviewService {
             Path savedHtmlFile,
             Path defaultHtmlPath,
             PreviewConfig.View view,
-            String pdfFailureTitle,
+            String done,
             List<ErrorDetail> alreadySaved
     ) {
         List<ErrorDetail> savedFiles = new ArrayList<>(alreadySaved);
@@ -84,23 +84,21 @@ public class PreviewService {
                 }
             } catch (AppException exception) {
                 warnings.add(new Warning(
-                        pdfFailureTitle,
-                        savedFiles.isEmpty()
-                                ? "Das PDF konnte nicht erstellt werden."
-                                : "Die übrigen Dateien wurden gespeichert. Das PDF konnte nicht erstellt werden.",
+                        done + " – PDF fehlgeschlagen",
+                        "Das PDF konnte nicht erstellt werden.",
                         exception,
                         savedFiles
                 ));
             }
         }
 
-        if (htmlFile == null && view.html().show()) {
+        if (view.html().storage() == PreviewConfig.Storage.NONE && view.html().show()) {
             try {
                 htmlFile = writeTemporaryHtml(html, defaultHtmlPath);
                 htmlFile.toFile().deleteOnExit();
             } catch (AppException exception) {
                 warnings.add(new Warning(
-                        "Vorschau konnte nicht erstellt werden",
+                        done + " – Vorschau fehlgeschlagen",
                         "Die HTML-Datei für die Vorschau konnte im Temp-Ordner nicht angelegt werden.",
                         exception,
                         savedFiles

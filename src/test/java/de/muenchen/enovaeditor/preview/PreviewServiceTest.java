@@ -28,7 +28,7 @@ class PreviewServiceTest {
             <body><p>Vorkaufsrecht Flurstück 123/4</p></body></html>
             """;
 
-    private static final String PDF_FAILURE_TITLE = "PDF fehlgeschlagen";
+    private static final String DONE = "Nachricht geöffnet";
 
     @TempDir
     Path workDirectory;
@@ -125,7 +125,7 @@ class PreviewServiceTest {
         assertEquals(0, sessionFolders().size());
         assertEquals("schon vorhanden", Files.readString(pdfPath));
         assertEquals(1, result.warnings().size());
-        assertEquals(PDF_FAILURE_TITLE, result.warnings().getFirst().title());
+        assertEquals(DONE + " – PDF fehlgeschlagen", result.warnings().getFirst().title());
         assertTrue(result.filesToShow().isEmpty());
     }
 
@@ -145,6 +145,17 @@ class PreviewServiceTest {
                 List.of("Gespeicherte XML-Datei", "HTML-Datei"),
                 labels(result.warnings().getFirst().savedFiles())
         );
+    }
+
+    @Test
+    void failedHtmlStorageIsNotRetriedInTheTempFolder() throws Exception {
+        PreviewConfig.View view = view(Storage.INPUT_FOLDER, true, Storage.NONE, false);
+
+        PreviewService.Result result = service.finish(HTML, null, htmlPath, view, DONE, List.of());
+
+        assertEquals(0, sessionFolders().size());
+        assertTrue(result.filesToShow().isEmpty());
+        assertTrue(result.warnings().isEmpty());
     }
 
     @Test
@@ -172,7 +183,7 @@ class PreviewServiceTest {
     private PreviewService.Result run(PreviewConfig.View view, List<ErrorDetail> alreadySaved) throws AppException {
         Path storedHtml = service.writeStoredHtml(HTML, htmlPath, view);
 
-        return service.finish(HTML, storedHtml, htmlPath, view, PDF_FAILURE_TITLE, alreadySaved);
+        return service.finish(HTML, storedHtml, htmlPath, view, DONE, alreadySaved);
     }
 
     private static PreviewConfig.View view(Storage htmlStorage, boolean showHtml, Storage pdfStorage, boolean showPdf) {

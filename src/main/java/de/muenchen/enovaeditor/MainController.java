@@ -338,7 +338,7 @@ public class MainController {
         }
 
         showPreview(
-                previewService.finish(html, storedHtml, htmlPath, view, done + " – PDF fehlgeschlagen", alreadySaved),
+                previewService.finish(html, storedHtml, htmlPath, view, done, alreadySaved),
                 workflowHint
         );
     }
