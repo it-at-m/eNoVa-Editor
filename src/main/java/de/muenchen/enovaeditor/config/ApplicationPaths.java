@@ -143,6 +143,33 @@ public final class ApplicationPaths {
         }
     }
 
+    public static Path getTempDirectory() throws AppException {
+
+        // Unter Linux beachtet java.io.tmpdir die Variable TMPDIR nicht.
+        String environmentTemp = System.getenv("TMPDIR");
+        boolean fromEnvironment = environmentTemp != null && !environmentTemp.isBlank();
+        String configuredTemp = fromEnvironment ? environmentTemp : System.getProperty("java.io.tmpdir");
+
+        try {
+            return Path.of(configuredTemp)
+                    .toAbsolutePath()
+                    .normalize();
+        } catch (InvalidPathException e) {
+            throw new AppException(
+                    fromEnvironment
+                            ? "Der in der Umgebungsvariable \"TMPDIR\" konfigurierte Temp-Ordner ist ungültig."
+                            : "Der in der Java-Systemeigenschaft \"java.io.tmpdir\" konfigurierte Temp-Ordner ist ungültig.",
+                    List.of(
+                            fromEnvironment
+                                    ? new ErrorDetail("Umgebungsvariable", "TMPDIR")
+                                    : new ErrorDetail("Systemeigenschaft", "java.io.tmpdir"),
+                            new ErrorDetail("Wert", configuredTemp)
+                    ),
+                    e
+            );
+        }
+    }
+
     private static Path resolveUserDirectory(String source, String baseDirectory)
             throws AppException {
         try {

@@ -1,6 +1,6 @@
 package de.muenchen.enovaeditor.help;
 
-import de.muenchen.enovaeditor.browser.BrowserOpener;
+import de.muenchen.enovaeditor.browser.DesktopOpener;
 import de.muenchen.enovaeditor.config.ApplicationPaths;
 import de.muenchen.enovaeditor.error.AppException;
 import de.muenchen.enovaeditor.error.ErrorDetail;
@@ -62,7 +62,7 @@ public final class HelpLink {
 
     private static void open(URI uri) {
         try {
-            new BrowserOpener().open(uri);
+            new DesktopOpener().openInBrowser(uri);
         } catch (Exception exception) {
             ProblemDialog.show(Alert.AlertType.WARNING, "Hilfe konnte nicht geöffnet werden",
                     "Öffnen Sie die Adresse bei Bedarf manuell im Browser.", exception,

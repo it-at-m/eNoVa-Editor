@@ -44,6 +44,16 @@
             <artifactId>Saxon-HE</artifactId>
             <version>12.10</version>
         </dependency>
+        <dependency>
+            <groupId>io.github.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <version>1.2.4</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.23.2</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -168,6 +178,7 @@
                                                 <include name="help-config.properties"/>
                                                 <include name="sender-config.xml"/>
                                                 <include name="xml-output-config.xml"/>
+                                                <include name="preview-config.xml"/>
                                                 <include name="decision-config.xml"/>
                                                 <include name="caseworkers.xml"/>
                                                 <include name="answer-transform.xsl"/>
@@ -177,6 +188,10 @@
                                         <copy
                                                 todir="${project.build.directory}/distribution/eNoVA-editor/codelists">
                                             <fileset dir="${project.basedir}/codelists"/>
+                                        </copy>
+                                        <copy
+                                                todir="${project.build.directory}/distribution/eNoVA-editor/fonts">
+                                            <fileset dir="${project.basedir}/fonts"/>
                                         </copy>
                                         <copy
                                                 file="${project.basedir}/src/main/dist/${distribution.launcher}"

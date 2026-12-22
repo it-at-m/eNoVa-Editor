@@ -15,6 +15,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static de.muenchen.enovaeditor.config.ConfigErrorUtil.invalidConfig;
+
 public class DecisionConfigLoader {
 
     private static final String CONFIG_FILE = "decision-config.xml";
@@ -171,17 +173,5 @@ public class DecisionConfigLoader {
         }
 
         return allowedDecisionsByRequestCode;
-    }
-
-    private static AppException invalidConfig(
-            Path configPath,
-            String message,
-            ErrorDetail... context
-    ) {
-        List<ErrorDetail> details = new ArrayList<>();
-        details.add(new ErrorDetail("Datei", configPath.toString()));
-        details.addAll(List.of(context));
-
-        return new AppException(message, details);
     }
 }

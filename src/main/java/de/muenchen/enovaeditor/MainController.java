@@ -1,6 +1,6 @@
 package de.muenchen.enovaeditor;
 
-import de.muenchen.enovaeditor.browser.BrowserOpener;
+import de.muenchen.enovaeditor.browser.DesktopOpener;
 import de.muenchen.enovaeditor.codelist.CodelistConfig;
 import de.muenchen.enovaeditor.codelist.CodelistDefinition;
 import de.muenchen.enovaeditor.codelist.CodelistEntry;
@@ -13,12 +13,14 @@ import de.muenchen.enovaeditor.config.caseworker.CaseworkerEntry;
 import de.muenchen.enovaeditor.config.decision.DecisionConfigLoader;
 import de.muenchen.enovaeditor.config.manufacturer.ManufacturerInfo;
 import de.muenchen.enovaeditor.config.manufacturer.ManufacturerInfoLoader;
+import de.muenchen.enovaeditor.config.preview.PreviewConfig;
+import de.muenchen.enovaeditor.config.preview.PreviewConfigLoader;
 import de.muenchen.enovaeditor.config.state.EditorStateStore;
 import de.muenchen.enovaeditor.error.AppException;
 import de.muenchen.enovaeditor.error.ErrorDetail;
 import de.muenchen.enovaeditor.error.ProblemDialog;
 import de.muenchen.enovaeditor.help.HelpLink;
-import de.muenchen.enovaeditor.template.HtmlWriter;
+import de.muenchen.enovaeditor.preview.PreviewService;
 import de.muenchen.enovaeditor.template.TemplateLoader;
 import de.muenchen.enovaeditor.template.TemplateSource;
 import de.muenchen.enovaeditor.template.XPathTemplateRenderer;
@@ -62,12 +64,13 @@ public class MainController {
     private static final double FILE_NUMBER_PADDING = 30;
     private static final double CASEWORKER_WIDTH_PADDING = 50;
 
-    private final BrowserOpener browserOpener = new BrowserOpener();
+    private final DesktopOpener desktopOpener = new DesktopOpener();
     private final XmlLoader xmlLoader = new XmlLoader();
     private final ErsuchenSachentscheidungChecker checker = new ErsuchenSachentscheidungChecker();
     private final TemplateLoader templateLoader = new TemplateLoader();
     private final XPathTemplateRenderer templateRenderer = new XPathTemplateRenderer();
-    private final HtmlWriter htmlWriter = new HtmlWriter();
+    private final PreviewService previewService = new PreviewService();
+    private final PreviewConfigLoader previewConfigLoader = new PreviewConfigLoader();
     private final AnswerTransformer answerTransformer = new AnswerTransformer();
     private final XmlWriter xmlWriter = new XmlWriter();
     private final CaseworkerConfigLoader caseworkerConfigLoader = new CaseworkerConfigLoader();
@@ -87,6 +90,7 @@ public class MainController {
     private Path lastXmlDirectory;
     private Path caseworkersFile;
     private boolean caseworkersFromInstallationDirectory;
+    private PreviewConfig previewConfig;
     private String senderName;
     private Map<String, List<String>> allowedDecisionsByRequestCode = Map.of();
     private Map<String, String> requestLabelsByCode = Map.of();
@@ -153,6 +157,7 @@ public class MainController {
         loadRequestLabels();
         HelpLink.configure(helpLink);
         lastXmlDirectory = editorStateStore.loadLastXmlDirectory();
+        previewConfig = previewConfigLoader.load();
     }
 
     @FXML
@@ -187,30 +192,16 @@ public class MainController {
         openedDocument.set(null);
         openedXmlPath = null;
 
-        Path outputHtml = null;
+        Document document;
 
         try {
-            Document document = xmlLoader.load(selectedFile);
+            document = xmlLoader.load(selectedFile);
 
             checker.check(document);
 
             int anzahlFlurstuecke = flurstueckSplitter.countFlurstuecke(document);
 
             List<Node> requests = ersuchenSachentscheidungReader.read(document);
-
-            TemplateSource inputTemplate = templateLoader.loadInputTemplate();
-
-            String renderedHtml = templateRenderer.render(inputTemplate, document);
-
-            Path outputHtmlPath = OutputPathUtil.createOutputPath(selectedXmlPath, ".htm");
-
-            outputHtml = htmlWriter.write(renderedHtml, outputHtmlPath);
-
-            openHtmlInBrowser(
-                    outputHtml,
-                    "Die HTML-Vorschau wurde gespeichert. Öffnen Sie die HTML-Datei bei Bedarf manuell.",
-                    List.of(new ErrorDetail("HTML-Datei", outputHtml.toString()))
-            );
 
             createDecisionFields(requests);
 
@@ -229,22 +220,27 @@ public class MainController {
             clearFormFields();
             clearDecisionUi();
 
-            List<ErrorDetail> context = new ArrayList<>();
-            context.add(new ErrorDetail("Ausgewählte Datei", selectedXmlPath.toString()));
-
-            if (outputHtml != null) {
-                context.add(new ErrorDetail("Gespeicherte HTML-Datei", outputHtml.toString()));
-            }
-
             ProblemDialog.show(
                     Alert.AlertType.ERROR,
                     "Datei kann nicht verarbeitet werden",
                     "Die ausgewählte XML-Datei wurde nicht in das Formular übernommen.",
                     exception,
-                    context
+                    List.of(new ErrorDetail("Ausgewählte Datei", selectedXmlPath.toString()))
             );
             return;
         }
+
+        // Erst wenn die Nachricht im Formular steht, damit eine Vorschau-Warnung nicht wie ein Abbruch wirkt.
+        createPreview(
+                templateLoader::loadInputTemplate,
+                document,
+                OutputPathUtil.createOutputPath(selectedXmlPath, ".htm"),
+                previewConfig.input(),
+                "Nachricht geöffnet",
+                "Die Nachricht wurde in das Formular übernommen.",
+                List.of(),
+                "Die Vorschau wurde gespeichert. Öffnen Sie die Datei bei Bedarf manuell."
+        );
     }
 
     @FXML
@@ -282,32 +278,68 @@ public class MainController {
             return;
         }
 
-        Path outputHtml;
+        createPreview(
+                templateLoader::loadOutputTemplate,
+                answerDocument,
+                outputPaths.htmlPath(),
+                previewConfig.answer(),
+                "Antwort gespeichert",
+                "Die Antwort-XML wurde erfolgreich gespeichert.",
+                List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString())),
+                "Die Antwort-XML und die Vorschau wurden gespeichert. Öffnen Sie die Datei bei Bedarf manuell."
+        );
+    }
+
+    private interface TemplateLoading {
+        TemplateSource load() throws AppException;
+    }
+
+    private void createPreview(
+            TemplateLoading template,
+            Document document,
+            Path htmlPath,
+            PreviewConfig.View view,
+            String done,
+            String doneText,
+            List<ErrorDetail> alreadySaved,
+            String workflowHint
+    ) {
+        if (view.disabled()) {
+            return;
+        }
+
+        String html;
 
         try {
-            TemplateSource outputTemplate = templateLoader.loadOutputTemplate();
-
-            String renderedOutputHtml = templateRenderer.render(outputTemplate, answerDocument);
-
-            outputHtml = htmlWriter.write(renderedOutputHtml, outputPaths.htmlPath());
+            html = templateRenderer.render(template.load(), document);
         } catch (Exception exception) {
             ProblemDialog.show(
                     Alert.AlertType.WARNING,
-                    "Antwort gespeichert – HTML-Ansicht fehlgeschlagen",
-                    "Die Antwort-XML wurde erfolgreich gespeichert. Die HTML-Ansicht konnte nicht erstellt werden.",
+                    done + " – Vorschau fehlgeschlagen",
+                    doneText + " Die Vorschau konnte nicht erstellt werden.",
                     exception,
-                    List.of(new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString()))
+                    alreadySaved
             );
             return;
         }
 
-        openHtmlInBrowser(
-                outputHtml,
-                "Antwort-XML und HTML-Ansicht wurden gespeichert. Öffnen Sie die HTML-Datei bei Bedarf manuell.",
-                List.of(
-                        new ErrorDetail("Gespeicherte XML-Datei", outputPaths.xmlPath().toString()),
-                        new ErrorDetail("HTML-Datei", outputHtml.toString())
-                )
+        Path storedHtml = null;
+
+        try {
+            storedHtml = previewService.writeStoredHtml(html, htmlPath, view);
+        } catch (AppException exception) {
+            ProblemDialog.show(
+                    Alert.AlertType.WARNING,
+                    done + " – HTML-Datei fehlgeschlagen",
+                    doneText + " Die HTML-Datei konnte nicht gespeichert werden.",
+                    exception,
+                    alreadySaved
+            );
+        }
+
+        showPreview(
+                previewService.finish(html, storedHtml, htmlPath, view, done, alreadySaved),
+                workflowHint
         );
     }
 
@@ -1099,18 +1131,40 @@ public class MainController {
     private record DecisionRow(String requestCode, ComboBox<CodelistEntry> decisionComboBox) {
     }
 
-    private void openHtmlInBrowser(
-            Path htmlPath,
+    private void showPreview(PreviewService.Result result, String workflowHint) {
+        for (PreviewService.Warning warning : result.warnings()) {
+            ProblemDialog.show(
+                    Alert.AlertType.WARNING,
+                    warning.title(),
+                    warning.text(),
+                    warning.exception(),
+                    warning.savedFiles()
+            );
+        }
+
+        for (Path file : result.filesToShow()) {
+            openPreview(file, workflowHint, List.copyOf(result.savedFiles()));
+        }
+    }
+
+    private void openPreview(
+            Path file,
             String workflowHint,
             List<ErrorDetail> successfulResults
     ) {
+        boolean pdf = file.getFileName().toString().endsWith(".pdf");
+
         CompletableFuture.runAsync(() -> {
             try {
-                browserOpener.open(htmlPath);
+                if (pdf) {
+                    desktopOpener.openFile(file);
+                } else {
+                    desktopOpener.openInBrowser(file);
+                }
             } catch (Exception exception) {
                 Platform.runLater(() -> ProblemDialog.show(
                         Alert.AlertType.WARNING,
-                        "Browser konnte nicht geöffnet werden",
+                        pdf ? "PDF konnte nicht angezeigt werden" : "Browser konnte nicht geöffnet werden",
                         workflowHint,
                         exception,
                         successfulResults
