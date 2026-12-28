@@ -54,10 +54,7 @@ public class EditorPlugins {
     }
 
     public void stop() {
-        if (processing != null) {
-            processing.interrupt();
-        }
-        host.stop();
+        host.stop(processing);
     }
 
     private static void unlock(Scene scene) {
@@ -78,8 +75,8 @@ public class EditorPlugins {
     private static void showStartProblem(AppException problem) {
         ProblemDialog.show(
                 Alert.AlertType.WARNING,
-                "Plug-in nicht geladen",
-                "Der Editor arbeitet ohne dieses Plug-in weiter.",
+                "Plug-ins nicht vollständig geladen",
+                "Der Editor arbeitet trotzdem weiter.",
                 problem,
                 List.of()
         );

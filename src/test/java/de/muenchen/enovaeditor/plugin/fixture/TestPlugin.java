@@ -11,6 +11,7 @@ public class TestPlugin implements EnovaPlugin, AnswerProcessor {
 
     private final boolean createdInOwnContext = inOwnContext();
     private boolean startedInOwnContext;
+    private int calls;
 
     @Override
     public void start() {
@@ -24,7 +25,9 @@ public class TestPlugin implements EnovaPlugin, AnswerProcessor {
                 "isolated=" + (getClass().getClassLoader() != EnovaPlugin.class.getClassLoader())
                         + ", created=" + createdInOwnContext
                         + ", started=" + startedInOwnContext
-                        + ", processed=" + inOwnContext());
+                        + ", processed=" + inOwnContext()
+                        + ", call=" + ++calls
+                        + ", xml=" + Files.readString(answerFile));
     }
 
     private boolean inOwnContext() {

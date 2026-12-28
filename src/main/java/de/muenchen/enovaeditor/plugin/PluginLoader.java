@@ -7,9 +7,11 @@ import de.muenchen.enovaeditor.plugin.api.EnovaPlugin;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,15 +27,20 @@ final class PluginLoader {
 
     static List<PluginHandle> load(Path applicationDirectory, Consumer<AppException> onProblem) {
         Path pluginDirectory = applicationDirectory.resolve(PLUGIN_DIRECTORY);
-        if (!Files.isDirectory(pluginDirectory)) {
+        if (Files.notExists(pluginDirectory)) {
             return List.of();
         }
         List<Path> jars;
         try {
             jars = jars(pluginDirectory);
-        } catch (IOException | DirectoryIteratorException e) {
+        } catch (IOException e) {
+            String problem = switch (e) {
+                case NotDirectoryException ignored -> "ist kein Ordner";
+                case AccessDeniedException ignored -> "ist nicht zugänglich";
+                default -> "konnte nicht gelesen werden";
+            };
             onProblem.accept(new AppException(
-                    "Der Plug-in-Ordner konnte nicht gelesen werden.",
+                    "Der Plug-in-Ordner " + problem + ". Es wurden keine Plug-ins geladen.",
                     List.of(new ErrorDetail("Ordner", pluginDirectory.toString())),
                     e
             ));
@@ -54,6 +61,8 @@ final class PluginLoader {
         List<Path> jars = new ArrayList<>();
         try (DirectoryStream<Path> files = Files.newDirectoryStream(pluginDirectory, "*.[jJ][aA][rR]")) {
             files.forEach(jars::add);
+        } catch (DirectoryIteratorException e) {
+            throw e.getCause();
         }
         jars.sort(Comparator.comparing(jar -> jar.getFileName().toString(), String.CASE_INSENSITIVE_ORDER));
         return jars;
@@ -61,6 +70,9 @@ final class PluginLoader {
 
     private static PluginHandle start(Path jar) throws AppException {
         String fileName = jar.getFileName().toString();
+        if (!Files.isRegularFile(jar)) {
+            throw invalidJar(jar, "ist keine reguläre Datei");
+        }
         try {
             URL url = jar.toUri().toURL();
             URLClassLoader classLoader = new URLClassLoader(new URL[] { url }, new ApiOnlyClassLoader());

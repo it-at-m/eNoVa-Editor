@@ -11,8 +11,11 @@ import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PluginHostTest {
 
-    private final List<String> calls = new ArrayList<>();
+    private final List<String> calls = new CopyOnWriteArrayList<>();
     private final GeneratedAnswer answer = () -> Path.of("answer.xml");
 
     @Test
@@ -73,14 +76,93 @@ class PluginHostTest {
     }
 
     @Test
-    void stopsAllPluginsInReverseOrderWithTheirClassLoaderAndClosesIt() {
-        host(plugin("a"), failingToStop("b"), plugin("c")).stop();
+    void stopsAllPluginsInReverseOrderWithTheirClassLoaderAndClosesThem() {
+        host(plugin("a"), failingToStop("b"), plugin("c")).stop(null);
 
         assertEquals(
-                List.of("stop c in own context", "close c", "stop b in own context", "close b",
-                        "stop a in own context", "close a"),
+                List.of("stop c in own context", "stop b in own context", "stop a in own context",
+                        "close c", "close b", "close a"),
                 calls
         );
+    }
+
+    @Test
+    void stoppingEndsTheCallsWithoutFailureAndClosesTheClassLoadersAfterwards() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        PluginHost host = host(processor("a", () -> {
+            started.countDown();
+            try {
+                Thread.sleep(Duration.ofMinutes(1));
+            } finally {
+                calls.add("interrupted a");
+            }
+        }), processor("b", () -> {
+        }));
+        FutureTask<Void> processing = processing(host);
+        Thread thread = Thread.ofPlatform().daemon().start(processing);
+        started.await();
+
+        host.stop(thread);
+
+        processing.get();
+        assertEquals(List.of("process a", "interrupted a", "close b", "close a"), calls);
+    }
+
+    @Test
+    void stoppingCallsNoFurtherPluginAfterOneIgnoringTheInterrupt() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        PluginHost host = host(processor("a", () -> {
+            started.countDown();
+            try {
+                Thread.sleep(Duration.ofMinutes(1));
+            } catch (InterruptedException ignored) {
+            }
+        }), processor("b", () -> {
+        }));
+        FutureTask<Void> processing = processing(host);
+        Thread thread = Thread.ofPlatform().daemon().start(processing);
+        started.await();
+
+        host.stop(thread);
+
+        processing.get();
+        assertEquals(List.of("process a", "close b", "close a"), calls);
+    }
+
+    @Test
+    void stoppingLeavesTheClassLoadersOpenWhileAPluginIsStillProcessing() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch finish = new CountDownLatch(1);
+        PluginHost host = host(processor("a", () -> {
+            started.countDown();
+            awaitUninterruptibly(finish);
+        }));
+        FutureTask<Void> processing = processing(host);
+        Thread thread = Thread.ofPlatform().daemon().start(processing);
+        started.await();
+
+        host.stop(thread);
+
+        assertEquals(List.of("process a"), calls);
+        finish.countDown();
+        processing.get();
+    }
+
+    private FutureTask<Void> processing(PluginHost host) {
+        return new FutureTask<>(() -> {
+            host.forEach(AnswerProcessor.class, processor -> processor.process(answer));
+            return null;
+        });
+    }
+
+    private static void awaitUninterruptibly(CountDownLatch latch) {
+        while (true) {
+            try {
+                latch.await();
+                return;
+            } catch (InterruptedException ignored) {
+            }
+        }
     }
 
     @FunctionalInterface

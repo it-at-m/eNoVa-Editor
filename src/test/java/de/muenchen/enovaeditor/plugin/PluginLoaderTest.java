@@ -6,22 +6,36 @@ import de.muenchen.enovaeditor.plugin.api.AnswerProcessor;
 import de.muenchen.enovaeditor.plugin.fixture.FailingPlugin;
 import de.muenchen.enovaeditor.plugin.fixture.TestPlugin;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
+import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.ClassFileFormatVersion;
+import java.net.URISyntaxException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 class PluginLoaderTest {
+
+    private static final String SERVICE_FILE = "META-INF/services/" + EnovaPlugin.class.getName();
 
     @TempDir
     Path home;
@@ -37,19 +51,99 @@ class PluginLoaderTest {
     }
 
     @Test
-    void loadsPluginInIsolationAndRunsItWithItsClassLoader() throws Exception {
-        writePluginJar("test", TestPlugin.class);
-        Path answer = Files.writeString(home.resolve("answer.xml"), "<a/>");
+    void reportsFileInsteadOfPluginDirectory() throws IOException {
+        Files.writeString(home.resolve(PluginLoader.PLUGIN_DIRECTORY), "kein Ordner");
 
-        PluginHost host = PluginHost.start(home, problems::add);
-        host.forEach(AnswerProcessor.class, processor -> processor.process(() -> answer));
-        host.stop();
+        assertLoadsNothingBut("Der Plug-in-Ordner ist kein Ordner. Es wurden keine Plug-ins geladen.");
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void reportsInaccessiblePluginDirectory() throws IOException {
+        Path directory = Files.createDirectory(home.resolve(PluginLoader.PLUGIN_DIRECTORY));
+        Files.setPosixFilePermissions(directory, Set.of());
+        assumeFalse(Files.isReadable(directory), "root darf alles lesen");
+
+        assertLoadsNothingBut("Der Plug-in-Ordner ist nicht zugänglich. Es wurden keine Plug-ins geladen.");
+    }
+
+    @Test
+    void reportsDirectoryNamedLikeAJar() throws IOException {
+        Files.createDirectories(home.resolve(PluginLoader.PLUGIN_DIRECTORY).resolve("folder.jar"));
+
+        assertLoadsNothingBut("Die Datei \"folder.jar\" ist keine reguläre Datei.");
+    }
+
+    @Test
+    void loadsPluginInIsolationAndRunsItWithItsClassLoaderForEveryAnswer() throws Exception {
+        writePluginJar("test", TestPlugin.class);
+        Path first = Files.writeString(home.resolve("first.xml"), "erste");
+        Path second = Files.writeString(home.resolve("second.xml"), "zweite");
+
+        process(first, second);
 
         assertTrue(problems.isEmpty());
-        assertEquals(
-                "isolated=true, created=true, started=true, processed=true",
-                Files.readString(home.resolve("answer.xml.mark"))
-        );
+        String context = "isolated=true, created=true, started=true, processed=true";
+        assertEquals(context + ", call=1, xml=erste", Files.readString(home.resolve("first.xml.mark")));
+        assertEquals(context + ", call=2, xml=zweite", Files.readString(home.resolve("second.xml.mark")));
+    }
+
+    @Test
+    void loadsPluginFromPathWithSpecialCharacters() throws Exception {
+        home = Files.createDirectory(home.resolve("Bau & Plan #1 100% größer"));
+        writePluginJar("Signatur für München #2 50%", TestPlugin.class);
+        Path answer = Files.writeString(home.resolve("answer.xml"), "Antwort");
+
+        process(answer);
+
+        assertTrue(problems.isEmpty());
+        assertTrue(Files.exists(home.resolve("answer.xml.mark")));
+    }
+
+    @Test
+    void everyPluginUsesItsOwnVersionOfALibrary() throws Exception {
+        writeJar("a", pluginUsingLibrary("PluginA", "1"));
+        writeJar("b", pluginUsingLibrary("PluginB", "2"));
+        Path answer = Files.writeString(home.resolve("answer.xml"), "Antwort");
+
+        process(answer);
+
+        assertTrue(problems.isEmpty());
+        assertEquals("1", Files.readString(home.resolve("answer.xml.PluginA")));
+        assertEquals("2", Files.readString(home.resolve("answer.xml.PluginB")));
+    }
+
+    @Test
+    void reportsPluginWithMissingLibraryAndLoadsTheOthers() throws IOException {
+        Map<String, byte[]> entries = pluginUsingLibrary("PluginA", "1");
+        entries.remove("Library.class");
+        writeJar("a", entries);
+
+        assertReportsFirstAndLoadsSecond("Library");
+    }
+
+    @Test
+    void reportsPluginForNewerJavaVersionAndLoadsTheOthers() throws IOException {
+        Map<String, byte[]> entries = pluginUsingLibrary("PluginA", "1");
+        int newerClassFileVersion = ClassFileFormatVersion.latest().major() + 1;
+        ByteBuffer.wrap(entries.get("PluginA.class")).putShort(6, (short) newerClassFileVersion);
+        writeJar("a", entries);
+
+        assertReportsFirstAndLoadsSecond("class file version " + newerClassFileVersion);
+    }
+
+    @Test
+    void reportsRegistrationOfMissingClassAndLoadsTheOthers() throws IOException {
+        writeJar("a", Map.of(SERVICE_FILE, bytes("de.beispiel.Fehlt")));
+
+        assertReportsFirstAndLoadsSecond("de.beispiel.Fehlt");
+    }
+
+    @Test
+    void reportsInvalidRegistrationAndLoadsTheOthers() throws IOException {
+        writeJar("a", Map.of(SERVICE_FILE, bytes("kein Klassenname")));
+
+        assertReportsFirstAndLoadsSecond("Illegal");
     }
 
     @Test
@@ -95,39 +189,118 @@ class PluginLoaderTest {
             assertTrue(problem.getMessage().contains("a-failing.jar"), problem.getMessage());
             assertEquals("Einstellung ungültig", problem.details().getFirst().value());
         } finally {
-            for (PluginHandle plugin : loaded) {
-                plugin.stop();
+            new PluginHost(loaded).stop(null);
+        }
+    }
+
+    private void process(Path... answers) throws Exception {
+        PluginHost host = PluginHost.start(home, problems::add);
+        try {
+            for (Path answer : answers) {
+                host.forEach(AnswerProcessor.class, processor -> processor.process(() -> answer));
             }
+        } finally {
+            host.stop(null);
+        }
+    }
+
+    private void assertLoadsNothingBut(String problem) {
+        assertTrue(PluginLoader.load(home, problems::add).isEmpty());
+        assertEquals(List.of(problem), problems.stream().map(AppException::getMessage).toList());
+    }
+
+    private void assertReportsFirstAndLoadsSecond(String expectedCause) throws IOException {
+        writePluginJar("b", TestPlugin.class);
+
+        List<PluginHandle> loaded = PluginLoader.load(home, problems::add);
+        new PluginHost(loaded).stop(null);
+
+        assertEquals(List.of("b.jar"), loaded.stream().map(PluginHandle::toString).toList());
+        assertEquals(1, problems.size());
+        AppException problem = problems.getFirst();
+        assertEquals("Das Plug-in \"a.jar\" konnte nicht gestartet werden.", problem.getMessage());
+        String cause = problem.details().getFirst().value();
+        assertTrue(cause.contains(expectedCause), cause);
+    }
+
+    // Das Plug-in legt die Version seiner Bibliothek neben der Antwort ab.
+    private Map<String, byte[]> pluginUsingLibrary(String pluginName, String libraryVersion) throws IOException {
+        Map<String, byte[]> entries = compile(Map.of(
+                "Library", "class Library { static String version() { return \"" + libraryVersion + "\"; } }",
+                pluginName, """
+                        import de.muenchen.enovaeditor.plugin.api.*;
+                        import java.nio.file.*;
+                        
+                        public class %1$s implements EnovaPlugin, AnswerProcessor {
+                            private String version;
+                        
+                            public void start() {
+                                version = Library.version();
+                            }
+                        
+                            public void process(GeneratedAnswer answer) throws Exception {
+                                Files.writeString(Path.of(answer.xmlFile() + ".%1$s"), version);
+                            }
+                        }
+                        """.formatted(pluginName)
+        ));
+        entries.put(SERVICE_FILE, bytes(pluginName));
+        return entries;
+    }
+
+    private Map<String, byte[]> compile(Map<String, String> sources) throws IOException {
+        Path directory = Files.createTempDirectory(home, "compile");
+        List<String> arguments = new ArrayList<>(List.of("-d", directory.toString(), "-cp", apiLocation()));
+        for (Map.Entry<String, String> source : sources.entrySet()) {
+            Path file = Files.writeString(directory.resolve(source.getKey() + ".java"), source.getValue());
+            arguments.add(file.toString());
+        }
+        assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, arguments.toArray(String[]::new)));
+
+        Map<String, byte[]> classes = new HashMap<>();
+        for (String name : sources.keySet()) {
+            classes.put(name + ".class", Files.readAllBytes(directory.resolve(name + ".class")));
+        }
+        return classes;
+    }
+
+    private static String apiLocation() {
+        try {
+            return Path.of(EnovaPlugin.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(e);
         }
     }
 
     @SafeVarargs
     private void writePluginJar(String fileName, Class<? extends EnovaPlugin>... plugins) throws IOException {
+        if (plugins.length == 0) {
+            writeJar(fileName, Map.of("readme.txt", bytes("keine Plug-in-Klasse")));
+            return;
+        }
+        Map<String, byte[]> entries = new HashMap<>();
+        for (Class<? extends EnovaPlugin> plugin : plugins) {
+            String className = plugin.getName().replace('.', '/') + ".class";
+            try (InputStream classFile = plugin.getClassLoader().getResourceAsStream(className)) {
+                entries.put(className, classFile.readAllBytes());
+            }
+        }
+        entries.put(SERVICE_FILE, bytes(Stream.of(plugins).map(Class::getName).collect(Collectors.joining("\n"))));
+        writeJar(fileName, entries);
+    }
+
+    private void writeJar(String fileName, Map<String, byte[]> entries) throws IOException {
         Path directory = Files.createDirectories(home.resolve(PluginLoader.PLUGIN_DIRECTORY));
         try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(directory.resolve(fileName + ".jar")))) {
-            if (plugins.length == 0) {
-                put(jar, "readme.txt", "keine Plug-in-Klasse");
-                return;
+            for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
+                jar.putNextEntry(new JarEntry(entry.getKey()));
+                jar.write(entry.getValue());
+                jar.closeEntry();
             }
-            StringBuilder services = new StringBuilder();
-            for (Class<? extends EnovaPlugin> plugin : plugins) {
-                String className = plugin.getName().replace('.', '/') + ".class";
-                try (InputStream classFile = plugin.getClassLoader().getResourceAsStream(className)) {
-                    put(jar, className, classFile.readAllBytes());
-                }
-                services.append(plugin.getName()).append('\n');
-            }
-            put(jar, "META-INF/services/" + EnovaPlugin.class.getName(), services.toString());
         }
     }
 
-    private static void put(JarOutputStream jar, String name, String content) throws IOException {
-        put(jar, name, content.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static void put(JarOutputStream jar, String name, byte[] content) throws IOException {
-        jar.putNextEntry(new JarEntry(name));
-        jar.write(content);
-        jar.closeEntry();
+    private static byte[] bytes(String content) {
+        return content.getBytes(StandardCharsets.UTF_8);
     }
 }

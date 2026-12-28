@@ -3,6 +3,7 @@ package de.muenchen.enovaeditor.plugin;
 import de.muenchen.enovaeditor.error.ErrorDetail;
 import de.muenchen.enovaeditor.plugin.api.EnovaPlugin;
 
+import java.io.IOException;
 import java.net.URLClassLoader;
 import java.util.List;
 import java.util.Objects;
@@ -45,9 +46,11 @@ final class PluginHandle {
     }
 
     void stop() throws Exception {
-        try (classLoader) {
-            run(EnovaPlugin.class, EnovaPlugin::stop);
-        }
+        run(EnovaPlugin.class, EnovaPlugin::stop);
+    }
+
+    void close() throws IOException {
+        classLoader.close();
     }
 
     static ErrorDetail causeDetail(Throwable cause) {

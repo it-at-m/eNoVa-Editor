@@ -5,12 +5,16 @@ import de.muenchen.enovaeditor.plugin.PluginHandle.PluginCall;
 import de.muenchen.enovaeditor.plugin.api.CancelledByUserException;
 
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.function.Consumer;
 
 final class PluginHost {
 
+    private static final Duration PROCESSING_END_TIMEOUT = Duration.ofSeconds(2);
+
     private final List<PluginHandle> plugins;
+    private volatile boolean stopping;
 
     PluginHost(List<PluginHandle> plugins) {
         this.plugins = List.copyOf(plugins);
@@ -24,9 +28,12 @@ final class PluginHost {
         return plugins.stream().anyMatch(plugin -> plugin.is(extensionPoint));
     }
 
-    // Ruft die Plug-ins in ihrer Reihenfolge auf; ein Fehler oder Abbruch beendet die Reihe.
+    // Ruft die Plug-ins in ihrer Reihenfolge auf; ein Fehler, ein Abbruch oder das Beenden des Editors beendet die Reihe.
     <T> void forEach(Class<T> extensionPoint, PluginCall<? super T> call) throws AppException, CancelledByUserException {
         for (PluginHandle plugin : plugins) {
+            if (stopping) {
+                return;
+            }
             if (!plugin.is(extensionPoint)) {
                 continue;
             }
@@ -35,6 +42,10 @@ final class PluginHost {
             } catch (CancelledByUserException | VirtualMachineError e) {
                 throw e;
             } catch (Throwable e) {
+                if (stopping) {
+                    // Folge der Unterbrechung, kein Fehler des Plug-ins
+                    return;
+                }
                 throw new AppException(
                         "Das Plug-in \"" + plugin + "\" ist fehlgeschlagen.",
                         List.of(PluginHandle.causeDetail(e)),
@@ -44,12 +55,35 @@ final class PluginHost {
         }
     }
 
-    // Beim Beenden kann der Editor Fehler nicht mehr melden; sie sollen nur das Stoppen der übrigen Plug-ins nicht
-    // verhindern.
-    void stop() {
+    /**
+     * @param processing Thread der letzten Verarbeitung oder {@code null}, wenn es keine gab
+     */
+    void stop(Thread processing) {
+        stopping = true;
+        if (processing != null) {
+            processing.interrupt();
+        }
+        forEachReversed(PluginHandle::stop);
+        // Einer noch laufenden Verarbeitung würden sonst Klassen fehlen; dann räumt erst das Prozessende auf.
+        if (processing == null || hasEnded(processing)) {
+            forEachReversed(PluginHandle::close);
+        }
+    }
+
+    private static boolean hasEnded(Thread processing) {
+        try {
+            return processing.join(PROCESSING_END_TIMEOUT);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    // Beim Beenden kann der Editor Fehler nicht mehr melden; sie sollen nur die übrigen Plug-ins nicht betreffen.
+    private void forEachReversed(PluginCall<PluginHandle> call) {
         for (PluginHandle plugin : plugins.reversed()) {
             try {
-                plugin.stop();
+                call.run(plugin);
             } catch (VirtualMachineError e) {
                 throw e;
             } catch (Throwable ignored) {
