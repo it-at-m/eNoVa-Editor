@@ -15,8 +15,11 @@ import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 final class PluginLoader {
 
@@ -46,8 +49,16 @@ final class PluginLoader {
             ));
             return List.of();
         }
-        List<PluginHandle> plugins = new ArrayList<>();
+        List<PluginJar> pluginJars = new ArrayList<>();
         for (Path jar : jars) {
+            try {
+                pluginJars.add(PluginJar.read(jar));
+            } catch (AppException e) {
+                onProblem.accept(e);
+            }
+        }
+        List<PluginHandle> plugins = new ArrayList<>();
+        for (Path jar : withoutDuplicates(pluginJars, onProblem)) {
             try {
                 plugins.add(start(jar));
             } catch (AppException e) {
@@ -55,6 +66,27 @@ final class PluginLoader {
             }
         }
         return plugins;
+    }
+
+    // Welche von mehreren Versionen gemeint ist, kann der Editor nicht entscheiden; er lädt dann keine.
+    private static List<Path> withoutDuplicates(List<PluginJar> jars, Consumer<AppException> onProblem) {
+        Map<String, List<Path>> filesByPluginId = jars.stream().collect(Collectors.groupingBy(
+                PluginJar::pluginId,
+                LinkedHashMap::new,
+                Collectors.mapping(PluginJar::file, Collectors.toList())
+        ));
+        List<Path> unique = new ArrayList<>();
+        filesByPluginId.forEach((pluginId, files) -> {
+            if (files.size() == 1) {
+                unique.add(files.getFirst());
+                return;
+            }
+            onProblem.accept(new AppException(
+                    "Das Plug-in \"" + pluginId + "\" ist mehrfach vorhanden und wurde nicht geladen.",
+                    files.stream().map(file -> new ErrorDetail("Datei", file.toString())).toList()
+            ));
+        });
+        return unique;
     }
 
     private static List<Path> jars(Path pluginDirectory) throws IOException {
@@ -70,16 +102,13 @@ final class PluginLoader {
 
     private static PluginHandle start(Path jar) throws AppException {
         String fileName = jar.getFileName().toString();
-        if (!Files.isRegularFile(jar)) {
-            throw invalidJar(jar, "ist keine reguläre Datei");
-        }
         try {
             URL url = jar.toUri().toURL();
             URLClassLoader classLoader = new URLClassLoader(new URL[] { url }, new ApiOnlyClassLoader());
             try {
                 List<PluginHandle> found = PluginHandle.createAll(fileName, classLoader);
                 if (found.size() != 1) {
-                    throw invalidJar(jar, found.isEmpty() ? "ist kein Plug-in" : "enthält mehrere Plug-ins");
+                    throw PluginJar.invalid(jar, found.isEmpty() ? "ist kein Plug-in" : "enthält mehrere Plug-ins");
                 }
                 PluginHandle plugin = found.getFirst();
                 plugin.run(EnovaPlugin.class, EnovaPlugin::start);
@@ -97,12 +126,5 @@ final class PluginLoader {
                     e
             );
         }
-    }
-
-    private static AppException invalidJar(Path jar, String problem) {
-        return new AppException(
-                "Die Datei \"" + jar.getFileName() + "\" " + problem + ".",
-                List.of(new ErrorDetail("Datei", jar.toString()))
-        );
     }
 }

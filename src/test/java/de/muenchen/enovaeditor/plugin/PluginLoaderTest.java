@@ -24,8 +24,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -133,6 +135,50 @@ class PluginLoaderTest {
     }
 
     @Test
+    void reportsJarWithoutPluginId() throws IOException {
+        writeJar("a", Map.of(), Map.of());
+
+        assertLoadsNothingBut("Die Datei \"a.jar\" ist kein Plug-in, im Manifest fehlt Enova-Plugin-Id.");
+    }
+
+    @Test
+    void reportsJarReferringToOtherFiles() throws IOException {
+        writeJar("a", Map.of(PluginJar.PLUGIN_ID, "a", Attributes.Name.CLASS_PATH, "library.jar"), Map.of());
+
+        assertLoadsNothingBut("Die Datei \"a.jar\" verweist im Manifest über Class-Path auf weitere Dateien.");
+    }
+
+    @Test
+    void reportsJarContainingTheApi() throws IOException {
+        String apiClass = EnovaPlugin.class.getName().replace('.', '/') + ".class";
+        writeJar("a", Map.of(apiClass, new byte[0]));
+        writeJar("b", Map.of("META-INF/versions/21/" + apiClass, new byte[0]));
+
+        assertLoadsNothingBut(
+                "Die Datei \"a.jar\" enthält Klassen der Plug-in-API, die der Editor bereitstellt.",
+                "Die Datei \"b.jar\" enthält Klassen der Plug-in-API, die der Editor bereitstellt."
+        );
+    }
+
+    @Test
+    void loadsNoVersionOfAPluginInstalledTwiceButTheOthers() throws IOException {
+        Map<Attributes.Name, String> sameId = Map.of(PluginJar.PLUGIN_ID, "de.beispiel.signatur");
+        writeJar("signatur-1.0", sameId, pluginUsingLibrary("PluginA", "1"));
+        writeJar("signatur-1.1", sameId, pluginUsingLibrary("PluginA", "2"));
+        writePluginJar("test", TestPlugin.class);
+
+        List<PluginHandle> loaded = PluginLoader.load(home, problems::add);
+        new PluginHost(loaded).stop(null);
+
+        assertEquals(List.of("test.jar"), loaded.stream().map(PluginHandle::toString).toList());
+        assertEquals(
+                List.of("Das Plug-in \"de.beispiel.signatur\" ist mehrfach vorhanden und wurde nicht geladen."),
+                problems.stream().map(AppException::getMessage).toList()
+        );
+        assertEquals(2, problems.getFirst().details().size());
+    }
+
+    @Test
     void reportsRegistrationOfMissingClassAndLoadsTheOthers() throws IOException {
         writeJar("a", Map.of(SERVICE_FILE, bytes("de.beispiel.Fehlt")));
 
@@ -157,7 +203,7 @@ class PluginLoaderTest {
 
         assertTrue(loaded.isEmpty());
         assertEquals(
-                List.of("Die Datei \"broken.JAR\" ist kein Plug-in.", "Die Datei \"Library.jar\" ist kein Plug-in."),
+                List.of("Die Datei \"broken.JAR\" ist kein lesbares JAR.", "Die Datei \"Library.jar\" ist kein Plug-in."),
                 problems.stream().map(AppException::getMessage).toList()
         );
     }
@@ -204,9 +250,9 @@ class PluginLoaderTest {
         }
     }
 
-    private void assertLoadsNothingBut(String problem) {
+    private void assertLoadsNothingBut(String... expectedProblems) {
         assertTrue(PluginLoader.load(home, problems::add).isEmpty());
-        assertEquals(List.of(problem), problems.stream().map(AppException::getMessage).toList());
+        assertEquals(List.of(expectedProblems), problems.stream().map(AppException::getMessage).toList());
     }
 
     private void assertReportsFirstAndLoadsSecond(String expectedCause) throws IOException {
@@ -290,8 +336,16 @@ class PluginLoaderTest {
     }
 
     private void writeJar(String fileName, Map<String, byte[]> entries) throws IOException {
-        Path directory = Files.createDirectories(home.resolve(PluginLoader.PLUGIN_DIRECTORY));
-        try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(directory.resolve(fileName + ".jar")))) {
+        writeJar(fileName, Map.of(PluginJar.PLUGIN_ID, "de.beispiel." + fileName), entries);
+    }
+
+    private void writeJar(String fileName, Map<Attributes.Name, String> attributes, Map<String, byte[]> entries)
+            throws IOException {
+        Manifest manifest = new Manifest();
+        manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        attributes.forEach(manifest.getMainAttributes()::put);
+        Path file = Files.createDirectories(home.resolve(PluginLoader.PLUGIN_DIRECTORY)).resolve(fileName + ".jar");
+        try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(file), manifest)) {
             for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
                 jar.putNextEntry(new JarEntry(entry.getKey()));
                 jar.write(entry.getValue());

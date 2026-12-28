@@ -6,7 +6,11 @@ package de.muenchen.enovaeditor.plugin.api;
  * <p>
  * Ein Plug-in ist ein JAR im Ordner {@code plugins} des Programmverzeichnisses, das seine Bibliotheken enthält und
  * seine Implementierung über {@link java.util.ServiceLoader} registriert. Jedes JAR im Ordner enthält genau ein
- * Plug-in.
+ * Plug-in. Dieses Paket stellt der Editor bereit; es gehört nicht in das JAR.
+ * <p>
+ * Das Manifest des JARs nennt unter {@code Enova-Plugin-Id} eine eindeutige ID, die über alle Versionen des Plug-ins
+ * gleich bleibt, z. B. {@code de.beispiel.signatur}. Liegen mehrere JARs mit derselben ID im Ordner, lädt der Editor
+ * keines davon. {@code Class-Path} im Manifest ist nicht erlaubt.
  * <p>
  * Ein Plug-in sieht nur dieses Paket und die mitgelieferte Java-Laufzeit, nicht die Klassen und Bibliotheken des
  * Editors. Es läuft mit den Rechten des Benutzers.
