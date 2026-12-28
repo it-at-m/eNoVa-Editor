@@ -4,11 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       releaseVersion:
-        description: 'Version to release (e.g. 1.2.0)'
+        description: 'Version to release (e.g. 1.2.4 or 1.2.4-rc.1)'
         type: string
         required: true
       developmentVersion:
-        description: 'Next development version (e.g. 1.2.1-SNAPSHOT)'
+        description: 'Next development version (leave empty for RC)'
+        type: string
+        required: false
+      previousTag:
+        description: 'Previous release tag for changelog (e.g. v1.2.3)'
         type: string
         required: true
 
@@ -24,6 +28,7 @@ jobs:
     env:
       RELEASE_VERSION: ${{ inputs.releaseVersion }}
       DEVELOPMENT_VERSION: ${{ inputs.developmentVersion }}
+      PREVIOUS_TAG: ${{ inputs.previousTag }}
 
     steps:
       - name: Validate release inputs
@@ -34,13 +39,29 @@ jobs:
             exit 1
           fi
 
-          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "releaseVersion must use the format X.Y.Z." >&2
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]]; then
+            echo "releaseVersion must use X.Y.Z or X.Y.Z-rc.N." >&2
             exit 1
           fi
 
-          if [[ ! "$DEVELOPMENT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
-            echo "developmentVersion must use the format X.Y.Z-SNAPSHOT." >&2
+          if [[ "$RELEASE_VERSION" != *-rc.* ]]; then
+            if [[ ! "$DEVELOPMENT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
+              echo "developmentVersion must use X.Y.Z-SNAPSHOT." >&2
+              exit 1
+            fi
+          elif [[ -n "$DEVELOPMENT_VERSION" ]]; then
+            echo "Leave developmentVersion empty for release candidates." >&2
+            exit 1
+          fi
+
+          if [[ "$PREVIOUS_TAG" == "v$RELEASE_VERSION" ]] ||
+             [[ "$PREVIOUS_TAG" != v* ]] ||
+             ! git check-ref-format "refs/tags/$PREVIOUS_TAG" ||
+             ! git ls-remote --exit-code --refs --tags \
+                "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" \
+                "refs/tags/$PREVIOUS_TAG" |
+                cut -f2 | grep -Fx "refs/tags/$PREVIOUS_TAG" >/dev/null; then
+            echo "Invalid previous release tag." >&2
             exit 1
           fi
 
@@ -50,6 +71,7 @@ jobs:
           persist-credentials: false
 
       - name: Check development version
+        if: ${{ !contains(inputs.releaseVersion, '-rc.') }}
         shell: pwsh
         run: |
           [xml]$pom = Get-Content -Raw pom.xml
@@ -173,6 +195,7 @@ jobs:
     env:
       RELEASE_VERSION: ${{ inputs.releaseVersion }}
       DEVELOPMENT_VERSION: ${{ inputs.developmentVersion }}
+      PREVIOUS_TAG: ${{ inputs.previousTag }}
 
     steps:
       - name: Checkout repository
@@ -281,11 +304,13 @@ jobs:
           fi
 
       - name: Set next development version
+        if: ${{ !contains(inputs.releaseVersion, '-rc.') }}
         shell: pwsh
         run: |
           .\mvnw.cmd -B org.codehaus.mojo:versions-maven-plugin:2.23.0:set "-DnewVersion=$env:DEVELOPMENT_VERSION" "-DgenerateBackupPoms=false"
 
       - name: Create development version pull request
+        if: ${{ !contains(inputs.releaseVersion, '-rc.') }}
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           base: main
@@ -305,9 +330,18 @@ jobs:
           $windowsFile = "target/eNoVA-editor-$env:RELEASE_VERSION-windows.zip"
           $linuxFile = "target/eNoVA-editor-$env:RELEASE_VERSION-linux.zip"
 
-          gh release create "$tag" `
-            "$windowsFile" `
-            "$linuxFile" `
-            --title "eNoVA Editor $env:RELEASE_VERSION" `
-            --verify-tag `
-            --generate-notes
+          $releaseArgs = @(
+            "release", "create", $tag
+            $windowsFile
+            $linuxFile
+            "--title", "eNoVA Editor $env:RELEASE_VERSION"
+            "--verify-tag"
+            "--generate-notes"
+            "--notes-start-tag", $env:PREVIOUS_TAG
+          )
+
+          if ($env:RELEASE_VERSION -match '-rc\.\d+$') {
+            $releaseArgs += "--prerelease"
+          }
+
+          gh @releaseArgs
