@@ -23,6 +23,7 @@ public class EnovaEditorApplication extends Application {
     private static final double INITIAL_HEIGHT = 600;
 
     private MainController controller;
+    private int exitCode;
 
     @Override
     public void start(Stage stage) {
@@ -76,6 +77,7 @@ public class EnovaEditorApplication extends Application {
             controller.startPlugins();
 
         } catch (Exception exception) {
+            exitCode = 1;
             ProblemDialog.show(
                     Alert.AlertType.ERROR,
                     "Programm konnte nicht gestartet werden",
@@ -93,6 +95,6 @@ public class EnovaEditorApplication extends Application {
             controller.stopPlugins();
         }
         // Ein Plug-in kann trotz stop() Threads offen lassen, die die JVM ohne Fenster weiterlaufen ließen.
-        System.exit(0);
+        System.exit(exitCode);
     }
 }
