@@ -96,7 +96,7 @@
     <h2>Netzwerk</h2>
 
     <p>
-		Es ist empfohlen, den eNoVA-Editor loakl unter C:\Programme\eNoVA-Editor zu installieren. (Linux entsprechend.)<br>
+		Es ist empfohlen, den eNoVA-Editor lokal unter C:\Programme\eNoVA-Editor zu installieren. (Linux entsprechend.)<br>
 		Von einer Installation in Windows "Dokumente" wird abgeraten.
     </p>
 
@@ -122,6 +122,13 @@
 		so finden sich ergänzende Hinweise in dem Issue: 
 		<a href="https://github.com/it-at-m/eNoVa-Editor/issues/124">https://github.com/it-at-m/eNoVa-Editor/issues/124</a>.
 	</p>
+	
+	<p>
+		Eine weitere Verbesserung soll mit:
+		<a href="https://github.com/it-at-m/eNoVa-Editor/issues/159">
+		https://github.com/it-at-m/eNoVa-Editor/issues/159</a> erfolgen.
+	
+	</p>
 
     
     <h2>Online-Hilfe konfigurieren</h2>
@@ -142,17 +149,11 @@
         gemeldet; der Editor bleibt nutzbar.
     </p>
 
-    
-
 
     <h2>Sachbearbeiter konfigurieren</h2>
 
     <p>
-		Die Kontaktdaten des SachbearberIn müssen nur einmal gepflegt werden. 
-		Es wird empfohlen allgemeine Telefonnummern und Gruppenpostfach-EMail-Adressen anzugeben, damit die Erreichbarkeit jederzeit gewährleistet ist.<br>
-		Das eNoVA.2900003-Format hat kein spezielles Feld, in dem die genau ausstellende Stelle bezeichnet werden kann.
-		Deswegen wird empfohlen, diese Angabe im Feld "Anschriftenzusatz" vorzunehmen. Beispiel: <i>Gemeinde Adorf - Vorkaufsrechtsstelle</i>.<br>
-		Seit Version 1.1.0 gibt es zwei Möglichkeiten, die SachbearbeiterInnen zu verwalten.
+		Seit Version 1.1.0 gibt es zwei Möglichkeiten, die SachbearbeiterInnen zu verwalten (ältere Versionen sollten nicht mehr verwendet werden.):
 	</p>
 	
 	<h3>a) Speichern mehrerer Sachbearbeiter in der caseworkers.xml</h3>
@@ -160,7 +161,7 @@
 	<p>
         Die im eNoVA-Editor auswählbaren Sachbearbeiterinnen und Sachbearbeiter
         werden in einer Datei <code>caseworkers.xml</code> gespeichert. 
-		Dafür kann als Vorlage die Datei caseworkers-template.xml verwendet werden. 
+		Dafür kann als Vorlage die Datei <code>caseworkers-template.xml</code> verwendet werden. 
 		Zum bearbeiten bitte die Schema-Definitionen von XJustiz verwenden.
     </p>
 
@@ -171,6 +172,11 @@
 		Im Installationsverzeichnis ist eine Musterdatei vorhanden, die auch Hinweise zu weiteren Konfigurationsmöglichkeiten enthällt.
     </p>
 	
+	<p>
+		Dieses Vorgehen ist z. B. empfohlen, wenn der Sachbearbeiter*in nicht selbst die xjustiz_nachricht.xml elektronisch, 
+		sondern sie zur Unterschrift nur vorbereitet.
+	</p>
+	
 	<h3>b) Selbständiges Verwalten der eigenen Kontaktdaten</h3>
 
     <p>
@@ -179,12 +185,11 @@
         Nachnamen an, daneben erscheint die Schaltfläche „Kontaktdaten“.
         Darüber legt jede Benutzerin und jeder Benutzer genau einen eigenen
         Kontakt an und kann ihn anschließend bearbeiten. Ein Löschen ist nicht
-        vorgesehen. Der Kontakt wird im Benutzerverzeichnis gespeichert. Unter
-        Windows ist dies <code>%APPDATA%\eNoVA-Editor\caseworkers.xml</code>,
-        unter Linux
-        <code>$XDG_CONFIG_HOME/eNoVA-Editor/caseworkers.xml</code> oder
+        vorgesehen. Der Kontakt wird im Benutzerverzeichnis gespeichert. <br>
+		Unter Windows ist dies <code>%APPDATA%\eNoVA-Editor\caseworkers.xml</code>.<br>
+        Unter Linux <code>$XDG_CONFIG_HOME/eNoVA-Editor/caseworkers.xml</code> oder
         <code>~/.config/eNoVA-Editor/caseworkers.xml</code>, wenn
-        <code>XDG_CONFIG_HOME</code> nicht gesetzt ist.
+        <code>XDG_CONFIG_HOME</code> nicht gesetzt ist.<br>
         Das Verzeichnis kann auf beiden Plattformen über
         <code>ENOVA_USER_HOME</code> angepasst werden.
         Änderungen stehen sofort ohne Neustart zur Verfügung.
@@ -198,14 +203,15 @@
 
 	<h3>optional Benutzerverzeichnis ändern</h3>
 	<p>
-	Sollen die eigenen Kontaktdaten an jedem Arbeitsplatz verfügbar sein, kann das Benutzerverzeichnis z. B. auf ein persönliches Netzlaufwerk gelegt werden. Dazu wird die Umgebungsvariable <code>ENOVA_USER_HOME</code> gesetzt. Der eNoVA-Editor speichert die Dateien <code>caseworkers.xml</code> (im Falle, dass es im Programmverzeichnis keine vorgegebene <code>caseworkers.xml</code> gibt) und <code>editor-state.properties</code> dann direkt in diesem Ordner (ohne Unterordner <code>eNoVA-Editor</code>) und legt ihn bei Bedarf selbst an.
+		Sollen die eigenen Kontaktdaten an jedem Arbeitsplatz verfügbar sein, kann das Benutzerverzeichnis z. B. auf ein persönliches Netzlaufwerk gelegt werden. 
+		Dazu wird die Umgebungsvariable <code>ENOVA_USER_HOME</code> gesetzt. 
+		Der eNoVA-Editor speichert die Dateien <code>caseworkers.xml</code> (im Falle, dass es im Programmverzeichnis keine vorgegebene <code>caseworkers.xml</code> gibt) und <code>editor-state.properties</code> dann direkt in diesem Ordner (ohne Unterordner <code>eNoVA-Editor</code>) und legt ihn bei Bedarf selbst an.
 	</p>
 	
 	<p>
 		<strong>Windows, empfohlen:</strong> Umgebungsvariable für den Benutzer, per Gruppenrichtlinie (Benutzerkonfiguration → Einstellungen → Windows-Einstellungen → Umgebung) oder einmalig in der Eingabeaufforderung:
 		<pre>setx ENOVA_USER_HOME "S:\%USERNAME%\eNoVA-Editor"</pre>
 		Die Einstellung gilt für danach gestartete Programme und bleibt bei Updates erhalten.
-	
 	</p>
 	
 	<p>
@@ -222,7 +228,6 @@
 		Bereits angelegte Kontaktdaten werden nicht übernommen. Dazu <code>caseworkers.xml</code> (und auf Wunsch <code>editor-state.properties</code>) aus dem bisherigen Benutzerverzeichnis in den neuen Ordner kopieren.
 	</p>
 	
-
 
     <h2>Sachentscheidungen konfigurieren</h2>
 
@@ -284,7 +289,11 @@
 		Näheres dazu siehe: <a href="https://github.com/it-at-m/eNoVa-Editor/issues/16">https://github.com/it-at-m/eNoVa-Editor/issues/16</a>
 	</p>
 
-    <h3>Vorschauen (HTML und PDF)</h3>
+    <h3>Vorschauen (HTML und PDF) (ab Version 1.2.4)</h3>
+	
+	<p>
+		<strong>Bis einschließlich Version 1.2.3 erzeugt der eNoVA-Editor nur HTML-Dateien. Die Datei <code>preview-config.xml</code> existiert dann nicht.</strong>
+	</p>
 
     <p>
         Beim Öffnen einer Nachricht und beim Erzeugen der Antwort schreibt der
@@ -302,7 +311,7 @@
 
     <p>
         Standard: alle Dateien im Ordner der XML-Datei, alle werden angezeigt.
-        Das PDF öffnet sich mit dem Programm, das auf dem Arbeitsplatz für PDF-Dateien eingetragen ist.
+        Die PDF-Datei wird in dem Programm geöffnet, das auf dem Arbeitsplatz für das Anzeigen von PDF-Dateien eingetragen ist.
     </p>
 
     <pre>
@@ -325,37 +334,36 @@
         Folgende Dateien können bei Bedarf angepasst werden:
     </p>
 
+	<h3>Input.htm/Output.htm</h3>
     <ul>
         <li>
-            <code>Input.htm</code> – bestimmt die HTML-Darstellung der
-            eingehenden XJustiz-Nachricht.
+            <code>Input.htm</code> – bestimmt die HTML-Darstellung der eingehenden XJustiz-Nachricht. 
+			Diese Datei wird auch für die PDF-Genierierung verwendet.
         </li>
         <li>
-            <code>Output.htm</code> – bestimmt die HTML-Darstellung der
-            erzeugten XJustiz-Antwort.
+            <code>Output.htm</code> – bestimmt die HTML-Darstellung der erzeugten XJustiz-Antwort.
+			Diese Datei wird auch für die PDF-Genierierung verwendet.
         </li>
     </ul>
 
     <p>
         Änderungen an diesen Dateien betreffen die Darstellung im Browser und im PDF.
         Im PDF steht dabei die Schrift DejaVu Sans aus <code>fonts/</code>, außer die Vorlage bindet mit <code>@font-face</code> eine eigene Schriftdatei ein.
-        Die eigentliche XJustiz-Antwort-XML wird dadurch nicht direkt definiert.
+        Die eigentliche XJustiz-Antwort-XML wird dadurch nicht definiert. Änderungen dieser Dateien hat keine Auswirkungen auf die Nachricht, die der Notar bekommt bzw. was dem Notar in seiner Anwendung angezeigt wird.
     </p>
 	
-	<h2>Codelisten</h2>
+	<h3>sender-config.xml</h3>
+	<p>
+		Die Datei muss zwingend geändertn werden. Dies wird in <a href="#installation">Standardinstallation</a> beschrieben.
+	</p>
+	
+	<h3>Codelisten</h3>
 	<p>
 		Der eNoVA-Editor verwendet die Codelisten der Seite: <a href="https://www.xrepository.de/" targe="_blank">https://www.xrepository.de/</a> unverändert. Sollten neuere verfügbar sein oder weitere Codelisten benötigt werden,
 		können diese im Verzeichnis <code>codelists</code> abgelegt werden und müssen dem eNoVA-Editor in der Datei: 
 		<code>codelists.properties</code> bekannt gemacht werden.		
 	</p>
 	
-	    <h3><code>codelists/</code></h3>
-
-    <p>
-        Enthält die XML-Dateien der vom eNoVA-Editor verwendeten
-        XJustiz-Codelisten.
-    </p>
-
     <p>
         <strong>Verwendung:</strong>
         Codelisten übersetzen technische Codes in verständliche Bezeichnungen
@@ -381,13 +389,12 @@
 
     <p class="notice">
         Die Dateien sollten nicht einzeln ersetzt oder verändert werden, ohne zu
-        prüfen, ob Codelist-Version und Konfiguration weiterhin zusammenpassen.
+        prüfen, ob Codelist-Version und Konfiguration weiterhin zusammenpassen.<br>
+		Von einem Ändern der Code-List-Dateien wird <strong>dringend</strong> abgeraten, da dies keine Auswirklungen auf das hat, was der Notar sieht, der Sachbearbeitung hingegen ein falscher Eindruck vermittelt wird.
     </p>
 
-
-    <h3><code>codelists.properties</code></h3>
-
     <p>
+		<code>codelists.properties</code>
         Diese Datei verbindet die im eNoVA-Editor verwendeten Codelist-Namen
         mit den dazugehörigen XML-Dateien im Verzeichnis
         <code>codelists/</code>.
@@ -479,7 +486,7 @@ technischer Code → sichtbare Bezeichnung
 
     <p>
         Diese Datei enthält die XSLT-Transformation zur Erzeugung der
-        XJustiz-Antwort.
+        XJustiz-Antwort, die an den Notaar geht.
     </p>
 
     <p>
