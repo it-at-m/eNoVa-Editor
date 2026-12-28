@@ -422,6 +422,7 @@
 				<code>005</code>
 			</tns:art>
 			<tns:freitext>Teilungserklärung / Teilungsvertrag nach WEG</tns:freitext>
+			<tns:rechtswirksamkeit>false</tns:rechtswirksamkeit>
 		</tns:artDesRechtsgeschaefts>
 		<tns:gegenleistung>
 			<tns:freitext>Kaufpreis</tns:freitext>

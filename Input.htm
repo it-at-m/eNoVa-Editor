@@ -53,23 +53,21 @@
       }
 
       .kopf-zeile {
-          display: table;
+          display: flex;
           width: 100%;
           margin-top: 24px;
       }
 
       .empfaenger {
-          display: table-cell;
-          vertical-align: top;
+          flex: 1;
           font-size: 16px;
           line-height: 1.5;
       }
 
       .kontakt {
-          display: table-cell;
-          vertical-align: top;
+          margin-left: auto;
           padding: 12px 16px;
-          width: 230px;
+          min-width: 230px;
           background: #f3f6f9;
           border-radius: 4px;
           color: #5b6670;
@@ -216,14 +214,11 @@
               border-radius: 0;
           }
 
-          .kopf-zeile,
-          .empfaenger,
-          .kontakt {
+          .kopf-zeile {
               display: block;
           }
 
           .kontakt {
-              width: auto;
               margin-top: 16px;
           }
 
@@ -500,7 +495,9 @@
 			  <div>
 				<span class="label">Wirtschaftsart:</span>
 				<span>
-				  {{#each xpath:tns:wirtschaftsart}}<span class="wirtschaftsart-item">{{codelist:wirtschaftsart xpath:code}}</span>{{/each}}
+				  {{#each xpath:tns:wirtschaftsart}}
+					<span class="wirtschaftsart-item">{{codelist:wirtschaftsart xpath:code}}</span>
+				  {{/each}}
 				</span>
 			  </div>
 
@@ -606,7 +603,14 @@
 				<span id="art">
 				    {{xpath://tns:fachdaten/tns:artDesRechtsgeschaefts/tns:freitext}}
 				</span>
-		   {{/each}}
+			{{/each}}
+			
+			{{#each xpath:tns:rechtswirksamkeit[.='true']}}
+				<br>rechtswirksam
+			{{/each}}
+			{{#each xpath:tns:rechtswirksamkeit[.='false']}}
+				<br>nicht rechtswirksam
+			{{/each}}
 	{{/each}} 
 
 	{{#each xpath:(//tns:fachdaten/tns:gegenleistung)[1]}}
