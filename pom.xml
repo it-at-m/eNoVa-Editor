@@ -169,7 +169,7 @@
                                                 <include name="sender-config.xml"/>
                                                 <include name="xml-output-config.xml"/>
                                                 <include name="decision-config.xml"/>
-                                                <include name="caseworkers.xml"/>
+                                                <include name="caseworkers-template.xml"/>
                                                 <include name="answer-transform.xsl"/>
                                                 <include name="schriftgutobjekte.xml"/>
                                             </fileset>
