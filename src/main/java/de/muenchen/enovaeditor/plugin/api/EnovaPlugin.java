@@ -11,6 +11,12 @@ package de.muenchen.enovaeditor.plugin.api;
  * Ein Plug-in sieht nur dieses Paket und die mitgelieferte Java-Laufzeit, nicht die Klassen und Bibliotheken des
  * Editors. Es läuft mit den Rechten des Benutzers.
  * <p>
+ * Alle Plug-ins und der Editor teilen sich eine JVM. Ein Plug-in ändert deshalb keine globalen Einstellungen, z. B.
+ * System-Properties, Standard-Proxy oder Standard-{@code SSLContext}, sondern konfiguriert nur seine eigenen Objekte.
+ * <p>
+ * Während der Editor ein Plug-in aufruft, ist dessen Classloader der Context-Classloader des Threads. In eigenen
+ * Threads und Thread-Pools setzt ihn das Plug-in bei Bedarf selbst.
+ * <p>
  * Dieses Paket ändert sich nur abwärtskompatibel.
  */
 public interface EnovaPlugin {
@@ -27,8 +33,9 @@ public interface EnovaPlugin {
 
     /**
      * Wird einmal beim Beenden des Editors aufgerufen, auch wenn ein Erweiterungspunkt in einem anderen Thread noch
-     * läuft; dieser Thread wird unterbrochen. Gibt alles frei, was das Plug-in belegt, z. B. Threads, Server und
-     * Dialoge, und muss schnell zurückkehren. Fehler ignoriert der Editor.
+     * läuft; dieser Thread wird unterbrochen und hat danach nur wenige Sekunden, um sich zu beenden. Beendet alle
+     * selbst gestarteten Threads und gibt alles frei, was das Plug-in belegt, z. B. Netzwerkverbindungen, Server und
+     * Dialoge. Muss schnell zurückkehren. Fehler ignoriert der Editor.
      */
     default void stop() throws Exception {
     }

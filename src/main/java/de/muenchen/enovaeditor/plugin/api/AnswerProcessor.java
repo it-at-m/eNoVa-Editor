@@ -7,6 +7,9 @@ package de.muenchen.enovaeditor.plugin.api;
 public interface AnswerProcessor {
 
     /**
+     * Wird für jede Antwort auf derselben Plug-in-Instanz aufgerufen, auch nach einem Fehler oder Abbruch. Ein Aufruf
+     * darf deshalb keinen Zustand hinterlassen, der spätere stört.
+     *
      * @throws CancelledByUserException wenn der Benutzer abgebrochen hat; der Editor zeigt keine Meldung
      * @throws Exception wenn die Verarbeitung fehlgeschlagen ist; der Editor zeigt ihre Meldung
      */
