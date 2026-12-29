@@ -68,8 +68,12 @@
                       /tns:beteiligung/tns:rolle
                       [tns:rollenbezeichnung/code = ('057', '072', '088', '168')]
                       /tns:rollennummer"/>
-
-
+					  
+	<xsl:variable name="xjustizVersion"
+				  select="/tns:nachricht.enova.entscheidung.2900003
+					  /tns:nachrichtenkopf/@xjustizVersion"/>
+				  
+				  
     <!-- ========================================================= -->
     <!-- externe Konfiguration                                     -->
     <!-- ========================================================= -->
@@ -159,16 +163,28 @@
         </xsl:copy>
     </xsl:template>
 
-    <!-- Absender-Rollennummer: Verweist auf die neu angelegte Beteiligung des ausgewählten Sachbearbeiters -->
+    <!-- Version 3.6.2: Absender-Rollennummer: Verweist auf die neu angelegte Beteiligung des ausgewählten Sachbearbeiters -->
     <xsl:template match="tns:nachrichtenkopf/tns:absender/tns:informationen/tns:auswahl_verweisGrunddaten/tns:ref.rollennummer">
         <xsl:if test="$includeEnovaComments">
-            <xsl:comment>eNoVA: Rollennummer wurde durch die nächste freie Rollennummer aus den vorhandenen Verfahrensdaten ersetzt</xsl:comment>
+            <xsl:comment>eNoVA 3.6.2: Rollennummer wurde durch die nächste freie Rollennummer aus den vorhandenen Verfahrensdaten ersetzt</xsl:comment>
         </xsl:if>
 		<tns:ref.rollennummer>
 			<xsl:copy>
 				<xsl:value-of select="$nextRoleNumber"/>
 			</xsl:copy>
 		</tns:ref.rollennummer>
+    </xsl:template>
+	
+    <!-- Version 4.0.0: Absender-Rollennummer: Verweist auf die neu angelegte Beteiligung des ausgewählten Sachbearbeiters -->
+    <xsl:template match="tns:nachrichtenkopf/tns:absender/tns:informationen/tns:auswahl_verweisGrunddaten/tns:verweisBeteiligter">
+        <xsl:if test="$includeEnovaComments">
+            <xsl:comment>eNoVA 4.0.0: Rollennummer wurde durch die nächste freie Rollennummer aus den vorhandenen Verfahrensdaten ersetzt</xsl:comment>
+        </xsl:if>
+		<tns:verweisBeteiligter>
+			<tns:ref.rollennummer>
+				<xsl:value-of select="$nextRoleNumber"/>
+			</tns:ref.rollennummer>
+		</tns:verweisBeteiligter>
     </xsl:template>
 
     <!-- Aktenzeichen: Ersetzt das vorhandene Aktenzeichen durch den Wert aus dem Eingabefeld -->
