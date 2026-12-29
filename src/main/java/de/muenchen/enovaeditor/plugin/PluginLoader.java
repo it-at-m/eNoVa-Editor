@@ -11,6 +11,7 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ final class PluginLoader {
 
     static List<PluginHandle> load(Path applicationDirectory, Consumer<AppException> onProblem) {
         Path pluginDirectory = applicationDirectory.resolve(PLUGIN_DIRECTORY);
-        if (Files.notExists(pluginDirectory)) {
+        if (Files.notExists(pluginDirectory, LinkOption.NOFOLLOW_LINKS)) {
             return List.of();
         }
         List<Path> jars;

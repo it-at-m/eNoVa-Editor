@@ -109,6 +109,52 @@ class PluginHostTest {
     }
 
     @Test
+    void stopsThePluginsOnlyAfterTheInterruptedProcessingHasEnded() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        PluginHost host = host(processor("a", () -> {
+            started.countDown();
+            try {
+                Thread.sleep(Duration.ofMinutes(1));
+            } catch (InterruptedException e) {
+                Thread.sleep(Duration.ofMillis(100));
+                calls.add("ended a");
+            }
+        }), plugin("b"));
+        FutureTask<Void> processing = processing(host);
+        Thread thread = Thread.ofPlatform().daemon().start(processing);
+        started.await();
+
+        host.stop(thread);
+
+        processing.get();
+        assertEquals(List.of("process a", "ended a", "stop b in own context", "close b", "close a"), calls);
+    }
+
+    @Test
+    void stopsAPluginThatNeedsItToEndItsProcessing() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch stopped = new CountDownLatch(1);
+        PluginHost host = host(processor("a", () -> {
+            started.countDown();
+            awaitUninterruptibly(stopped);
+            calls.add("ended a");
+        }), handle("b", new EnovaPlugin() {
+            @Override
+            public void stop() {
+                stopped.countDown();
+            }
+        }));
+        FutureTask<Void> processing = processing(host);
+        Thread thread = Thread.ofPlatform().daemon().start(processing);
+        started.await();
+
+        host.stop(thread);
+
+        processing.get();
+        assertEquals(List.of("process a", "ended a", "close b", "close a"), calls);
+    }
+
+    @Test
     void stoppingCallsNoFurtherPluginAfterOneIgnoringTheInterrupt() throws Exception {
         CountDownLatch started = new CountDownLatch(1);
         PluginHost host = host(processor("a", () -> {

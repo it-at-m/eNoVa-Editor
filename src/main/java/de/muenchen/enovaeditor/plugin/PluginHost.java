@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 
 final class PluginHost {
 
-    private static final Duration PROCESSING_END_TIMEOUT = Duration.ofSeconds(2);
+    private static final Duration PROCESSING_END_TIMEOUT = Duration.ofSeconds(1);
 
     private final List<PluginHandle> plugins;
     private volatile boolean stopping;
@@ -63,16 +63,19 @@ final class PluginHost {
         if (processing != null) {
             processing.interrupt();
         }
+        // Erst warten, damit kein bereits gestopptes Plug-in noch aufgerufen wird. Endet die Verarbeitung nicht, braucht
+        // das Plug-in dafür womöglich stop().
+        boolean ended = hasEnded(processing);
         forEachReversed(PluginHandle::stop);
         // Einer noch laufenden Verarbeitung würden sonst Klassen fehlen; dann räumt erst das Prozessende auf.
-        if (processing == null || hasEnded(processing)) {
+        if (ended || hasEnded(processing)) {
             forEachReversed(PluginHandle::close);
         }
     }
 
     private static boolean hasEnded(Thread processing) {
         try {
-            return processing.join(PROCESSING_END_TIMEOUT);
+            return processing == null || processing.join(PROCESSING_END_TIMEOUT);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return false;

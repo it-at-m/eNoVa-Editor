@@ -70,6 +70,14 @@ class PluginLoaderTest {
     }
 
     @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void reportsBrokenLinkInsteadOfPluginDirectory() throws IOException {
+        Files.createSymbolicLink(home.resolve(PluginLoader.PLUGIN_DIRECTORY), home.resolve("missing"));
+
+        assertLoadsNothingBut("Der Plug-in-Ordner konnte nicht gelesen werden. Es wurden keine Plug-ins geladen.");
+    }
+
+    @Test
     void reportsDirectoryNamedLikeAJar() throws IOException {
         Files.createDirectories(home.resolve(PluginLoader.PLUGIN_DIRECTORY).resolve("folder.jar"));
 
