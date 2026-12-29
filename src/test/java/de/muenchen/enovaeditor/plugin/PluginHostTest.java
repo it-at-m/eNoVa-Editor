@@ -59,6 +59,7 @@ class PluginHostTest {
         assertEquals(List.of("process a"), calls);
         assertTrue(failure.getMessage().contains("\"a.jar\""));
         assertEquals("Server nicht erreichbar", failure.details().getFirst().value());
+        assertTrue(failure.details().contains(PluginHandle.SHARING_HINT));
     }
 
     @Test

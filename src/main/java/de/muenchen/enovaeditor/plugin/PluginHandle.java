@@ -17,6 +17,11 @@ final class PluginHandle {
         void run(T extension) throws Exception;
     }
 
+    static final ErrorDetail SHARING_HINT = new ErrorDetail(
+            "Hinweis",
+            "Meldung und technische Details können sensible Daten enthalten. Bitte vor dem Weitergeben prüfen."
+    );
+
     private final String fileName;
     private final URLClassLoader classLoader;
     private final EnovaPlugin plugin;

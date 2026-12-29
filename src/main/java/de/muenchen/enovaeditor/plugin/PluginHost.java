@@ -48,7 +48,7 @@ final class PluginHost {
                 }
                 throw new AppException(
                         "Das Plug-in \"" + plugin + "\" ist fehlgeschlagen.",
-                        List.of(PluginHandle.causeDetail(e)),
+                        List.of(PluginHandle.causeDetail(e), PluginHandle.SHARING_HINT),
                         e
                 );
             }

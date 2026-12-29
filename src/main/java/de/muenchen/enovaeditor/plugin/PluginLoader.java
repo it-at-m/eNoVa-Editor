@@ -123,7 +123,11 @@ final class PluginLoader {
         } catch (Throwable e) {
             throw new AppException(
                     "Das Plug-in \"" + fileName + "\" konnte nicht gestartet werden.",
-                    List.of(PluginHandle.causeDetail(e), new ErrorDetail("Datei", jar.toString())),
+                    List.of(
+                            PluginHandle.causeDetail(e),
+                            new ErrorDetail("Datei", jar.toString()),
+                            PluginHandle.SHARING_HINT
+                    ),
                     e
             );
         }

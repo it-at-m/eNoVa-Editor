@@ -242,6 +242,7 @@ class PluginLoaderTest {
             AppException problem = problems.getFirst();
             assertTrue(problem.getMessage().contains("a-failing.jar"), problem.getMessage());
             assertEquals("Einstellung ungültig", problem.details().getFirst().value());
+            assertTrue(problem.details().contains(PluginHandle.SHARING_HINT));
         } finally {
             new PluginHost(loaded).stop(null);
         }
