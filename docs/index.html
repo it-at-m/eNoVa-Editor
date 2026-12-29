@@ -771,6 +771,7 @@
      */
     function showPage(page) {
         const allowedPages = ["home", "installation", "faq", "advanced"];
+		const menuePages = ["home", "installation", "faq"];
 
         currentPage = allowedPages.includes(page) ? page : "home";
 
@@ -816,10 +817,12 @@
         }
 
         // Aktive Navigation markieren
-        allowedPages.forEach(pageName => {
+        menuePages.forEach(pageName => {
             const link = document.getElementById(
                 "nav-" + pageName
             );
+			
+			if (!link) {return;} //sollte nicht  mehr vorkommen, weil nun zwischen menuePages und allowedPages unterschieden wird.
 
             const active = pageName === currentPage;
 
