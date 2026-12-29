@@ -47,7 +47,7 @@ public final class CaseworkerDialog {
     private static final String XJUSTIZ_NAMESPACE = "http://www.xjustiz.de";
     private static final String XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
 
-    private static final List<String> ALLOWED_TELEKOMMUNIKATIONSARTEN = List.of("001", "002", "003", "004", "007");
+    private static final List<String> ALLOWED_TELEKOMMUNIKATIONSARTEN = List.of("001", "002", "003", "004", "007", "008");
     private static final String TELEKOMMUNIKATIONSART_EMAIL = "001";
     private static final Pattern EMAIL_PATTERN = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
 
