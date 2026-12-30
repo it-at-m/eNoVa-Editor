@@ -376,7 +376,7 @@
 
         <!-- Fall 2: Keine ref.rollennummer -->
         {{xpath://tns:empfaenger/tns:informationen[
-        not(tns:auswahl_verweisGrunddaten/tns:ref.rollennummer)
+        not(tns:auswahl_verweisGrunddaten//tns:ref.rollennummer)
         ]/tns:auswahl_kommunikationspartner/tns:sonstige}}
       </div>
       <!-- Ende div Empfänge -->
@@ -881,8 +881,8 @@
       ]/tns:beteiligter/tns:auswahl_beteiligter/tns:natuerlichePerson/tns:vollerName/tns:namenszusatz}}
 
       {{xpath://tns:absender/tns:informationen[
-      not(tns:auswahl_verweisGrunddaten/tns:ref.rollennummer)
-      ]/tns:auswahl_kommunikationspartner/tns:sonstige}}
+      not(tns:auswahl_verweisGrunddaten//tns:ref.rollennummer)
+      ]/tns:auswahl_kommunikationspartner/tns:sonstige}}	  
     </div>
 
     <!-- Instanzbehörde -->

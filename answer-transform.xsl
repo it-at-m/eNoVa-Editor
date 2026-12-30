@@ -69,16 +69,35 @@
                       [tns:rollenbezeichnung/code = ('057', '072', '088', '168')]
                       /tns:rollennummer"/>
 
-
+	<xsl:variable name="xjustizVersion"
+				  select="/tns:nachricht.enova.entscheidung.2900003/tns:nachrichtenkopf/@xjustizVersion"/>
+				  
+				  
     <!-- ========================================================= -->
     <!-- externe Konfiguration                                     -->
     <!-- ========================================================= -->
 
     <!-- Liest den Absendernamen aus der externen sender-config.xml -->
-    <xsl:variable name="senderName" select="doc('sender-config.xml')/sender/name"/>
+    <xsl:variable name="senderName-config" select="doc('sender-config.xml')/sender/name"/>
 
     <!-- Liest die Sachbearbeiter aus der von der Anwendung verwendeten caseworkers.xml -->
     <xsl:variable name="caseworkers" select="doc($caseworkersFile)"/>
+	
+	<!-- Wählt den in der Anwendung ausgewählten Sachbearbeiter aus -->
+	<xsl:variable name="selectedCaseworker" select="$caseworkers/caseworkers/entry[@name = $caseworkerName]"/>
+	
+	<!-- Liest den Absendernamen aus der externen caseworker.xml -->
+	<xsl:variable name="senderName-caseworker">
+	
+		<!-- Bricht ab, wenn der ausgewählte Sachbearbeiter nicht mehr in den Kontaktdaten enthalten ist -->
+		<xsl:if test="empty($selectedCaseworker)">
+			<xsl:sequence select="error(
+					QName('urn:enova-editor', 'enova:kontaktFehlt'),
+					'Der ausgewählte Kontakt „' || $caseworkerName || '“ ist in den Kontaktdaten nicht mehr vorhanden. '
+					|| 'Bitte starten Sie den eNoVA-Editor neu und wählen Sie den Kontakt erneut aus.')"/>
+		</xsl:if>
+		<xsl:sequence select="string($selectedCaseworker/@behoerde)"/>
+	</xsl:variable>
 
 
     <!-- ========================================================= -->
@@ -150,26 +169,50 @@
 
 
     <!-- Absendername: Ersetzt den vorhandenen Kommunikationspartner durch den konfigurierten Absender -->
-    <xsl:template match="tns:nachrichtenkopf/tns:absender/tns:informationen/tns:auswahl_kommunikationspartner/tns:sonstige">
-        <xsl:if test="$includeEnovaComments">
-            <xsl:comment>eNoVA: Kommunikationspartner wurde durch den Wert aus sender-config.xml ersetzt</xsl:comment>
-        </xsl:if>
-        <xsl:copy>
-            <xsl:value-of select="$senderName"/>
-        </xsl:copy>
-    </xsl:template>
-
-    <!-- Absender-Rollennummer: Verweist auf die neu angelegte Beteiligung des ausgewählten Sachbearbeiters -->
-    <xsl:template match="tns:nachrichtenkopf/tns:absender/tns:informationen/tns:auswahl_verweisGrunddaten/tns:ref.rollennummer">
-        <xsl:if test="$includeEnovaComments">
-            <xsl:comment>eNoVA: Rollennummer wurde durch die nächste freie Rollennummer aus den vorhandenen Verfahrensdaten ersetzt</xsl:comment>
-        </xsl:if>
-		<tns:ref.rollennummer>
-			<xsl:copy>
-				<xsl:value-of select="$nextRoleNumber"/>
-			</xsl:copy>
-		</tns:ref.rollennummer>
-    </xsl:template>
+    <xsl:template match="tns:nachrichtenkopf/tns:absender/tns:informationen">
+	  <tns:informationen>
+		<tns:auswahl_kommunikationspartner>
+			<tns:sonstige>
+				<xsl:choose>
+					<xsl:when test="normalize-space($senderName-caseworker) = ''">
+						<xsl:if test="$includeEnovaComments">
+							<xsl:comment>eNoVA: Empfänger wurde durch den Wert aus sender-config.xml gesetzt.</xsl:comment>
+						</xsl:if>
+						<xsl:value-of select="$senderName-config"/>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:if test="$includeEnovaComments">
+							<xsl:comment>eNoVA: Empfänger wurde durch den Wert aus caseworker.xml gesetzt.</xsl:comment>
+						</xsl:if>
+						<xsl:value-of select="$senderName-caseworker"/>
+					</xsl:otherwise>
+				</xsl:choose>
+			</tns:sonstige>
+		</tns:auswahl_kommunikationspartner>
+		
+		<tns:auswahl_verweisGrunddaten>
+			<xsl:if test="$includeEnovaComments">
+				<xsl:comment>eNoVA: Verweis auf Aussteller wird auf die nächste freie Rollennummer gesetzt.</xsl:comment>
+			</xsl:if>
+			<xsl:choose>
+				<xsl:when test="$xjustizVersion = '3.6.2'">
+					<tns:ref.rollennummer>
+						<tns:ref.rollennummer>
+							<xsl:value-of select="$nextRoleNumber"/>
+						</tns:ref.rollennummer>
+					</tns:ref.rollennummer>
+				</xsl:when>
+				<xsl:otherwise>
+					<tns:verweisBeteiligter>
+						<tns:ref.rollennummer>
+							<xsl:value-of select="$nextRoleNumber"/>
+						</tns:ref.rollennummer>
+					</tns:verweisBeteiligter>
+				</xsl:otherwise>
+			</xsl:choose>
+		</tns:auswahl_verweisGrunddaten>
+	   </tns:informationen>	
+	</xsl:template>
 
     <!-- Aktenzeichen: Ersetzt das vorhandene Aktenzeichen durch den Wert aus dem Eingabefeld -->
     <xsl:template match="tns:nachrichtenkopf/tns:absender/tns:aktenzeichen">
@@ -269,26 +312,27 @@
 
     <!-- Instanzbehörde: Ersetzt die bisherige Behördenbezeichnung durch den konfigurierten Absendernamen -->
     <xsl:template match="tns:grunddaten/tns:verfahrensdaten/tns:instanzdaten/tns:auswahl_instanzbehoerde/tns:sonstige">
-        <xsl:if test="$includeEnovaComments">
-            <xsl:comment>eNoVA: Instanzbehörde wurde durch den Wert aus sender-config.xml ersetzt</xsl:comment>
-        </xsl:if>
-        <xsl:copy>
-            <xsl:value-of select="$senderName"/>
-        </xsl:copy>
-    </xsl:template>
+		<xsl:choose>
+			<xsl:when test="normalize-space($senderName-caseworker) = ''">
+				<xsl:if test="$includeEnovaComments">
+					<xsl:comment>eNoVA: Instanzbehörde wurde durch den Wert aus sender-config.xml gesetzt.</xsl:comment>
+				</xsl:if>
+				<xsl:copy>
+					<xsl:value-of select="$senderName-config"/>
+				</xsl:copy>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:if test="$includeEnovaComments">
+					<xsl:comment>eNoVA: Instanzbehörde wurde durch den Wert aus caseworker.xml gesetzt.</xsl:comment>
+				</xsl:if>
+				<xsl:copy>
+					<xsl:value-of select="$senderName-caseworker"/>
+				</xsl:copy>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
 
     <xsl:template match="tns:grunddaten/tns:verfahrensdaten">
-
-        <!-- Wählt den in der Anwendung ausgewählten Sachbearbeiter aus -->
-        <xsl:variable name="selectedCaseworker" select="$caseworkers/caseworkers/entry[@name = $caseworkerName]"/>
-
-        <!-- Bricht ab, wenn der ausgewählte Sachbearbeiter nicht mehr in den Kontaktdaten enthalten ist -->
-        <xsl:if test="empty($selectedCaseworker)">
-            <xsl:sequence select="error(
-                    QName('urn:enova-editor', 'enova:kontaktFehlt'),
-                    'Der ausgewählte Kontakt „' || $caseworkerName || '“ ist in den Kontaktdaten nicht mehr vorhanden. '
-                    || 'Bitte starten Sie den eNoVA-Editor neu und wählen Sie den Kontakt erneut aus.')"/>
-        </xsl:if>
 
         <xsl:copy>
 
@@ -332,16 +376,32 @@
     <!-- ========================================================= -->
 
     <!-- Ersetzt den gesamten Schriftgutobjekte-Bereich aus der Eingabe-XML durch den Inhalt der externen schriftgutobjekte.xml -->
-    <xsl:template match="tns:schriftgutobjekte">
-
+	
+	
+	<xsl:template match="tns:schriftgutobjekte">
         <xsl:if test="$includeEnovaComments">
-            <xsl:comment>eNoVA: Schriftgutobjekte wurden durch den Inhalt aus schriftgutobjekte.xml ersetzt</xsl:comment>
+            <xsl:comment>eNoVA: Schriftgutobjekte wurden durch den Inhalt aus schriftgutobjekte.xml ersetzt.</xsl:comment>
+			<xsl:if test="$xjustizVersion = '4.0.0'">
+				<!--Laut PDF ist bei 4.0.0 die Version 2.6 zu verwenden. Diese ist aber am 30.12.2026 noch nicht online gewesen.-->
+				<xsl:comment>eNoVA 4.0.0: Die Listversionen von Bestandteil auf "2.6" gesetzt.</xsl:comment>
+			</xsl:if>
         </xsl:if>
-
-        <xsl:copy-of select="doc('schriftgutobjekte.xml')/tns:schriftgutobjekte"/>
-
+		<xsl:copy>
+			<xsl:apply-templates select="doc('schriftgutobjekte.xml')/tns:schriftgutobjekte/(@* | node())"/>
+		</xsl:copy>
     </xsl:template>
-
+	<xsl:template match="tns:bestandteil/@listVersionID">
+		<xsl:attribute name="listVersionID">
+			<xsl:choose>
+				<xsl:when test="$xjustizVersion = '4.0.0'">2.6</xsl:when>
+				<xsl:otherwise>
+					<xsl:value-of select="."/>
+				</xsl:otherwise>
+			</xsl:choose>
+		</xsl:attribute>
+	</xsl:template>
+	
+	
 
     <!-- ========================================================= -->
     <!-- Fachdaten                                                 -->
