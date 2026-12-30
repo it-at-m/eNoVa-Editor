@@ -15,8 +15,8 @@ public class ErsuchenSachentscheidungChecker {
     private static final String EXPECTED_ROOT =
             "nachricht.enova.entscheidung.2900003";
 
-    private static final String SUPPORTED_XJUSTIZ_VERSION =
-            "3.6.2";
+    private static final String SUPPORTED_XJUSTIZ_VERSIONS =
+            List.of("3.6.2", "4.0.0");
 
     public void check(Document document) throws AppException {
 
@@ -78,22 +78,25 @@ public class ErsuchenSachentscheidungChecker {
         String xjustizVersion = nachrichtenkopf == null
                 ? ""
                 : nachrichtenkopf.getAttribute("xjustizVersion");
+				
+		String supportedVersionsFormatted = String.join(" oder ", SUPPORTED_XJUSTIZ_VERSIONS);
 
-        if (xjustizVersion.isBlank()) {
-            throw new AppException(
-                    "Die Nachricht enthält keine Angabe zur XJustiz-Version. Der eNoVA-Editor unterstützt derzeit nur Version %s."
-                            .formatted(SUPPORTED_XJUSTIZ_VERSION),
-                    List.of()
-            );
-        }
+		if (xjustizVersion.isBlank()) {
+			throw new AppException(
+					"Die Nachricht enthält keine Angabe zur XJustiz-Version. Der eNoVA-Editor unterstützt derzeit nur die Versionen %s."
+							.formatted(supportedVersionsFormatted),
+					List.of()
+			);
+		}
 
-        if (!SUPPORTED_XJUSTIZ_VERSION.equals(xjustizVersion)) {
-            throw new AppException(
-                    "Die Nachricht verwendet XJustiz-Version „%s“. Der eNoVA-Editor unterstützt derzeit nur Version %s."
-                            .formatted(xjustizVersion, SUPPORTED_XJUSTIZ_VERSION),
-                    List.of()
-            );
-        }
+		if (!SUPPORTED_XJUSTIZ_VERSIONS.contains(xjustizVersion)) {
+			throw new AppException(
+					"Die Nachricht verwendet XJustiz-Version „%s“. Der eNoVA-Editor unterstützt derzeit nur die Versionen %s."
+							.formatted(xjustizVersion, supportedVersionsFormatted),
+					List.of()
+			);
+		}
+
     }
 
     private Element getDirectChild(
