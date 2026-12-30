@@ -3,8 +3,8 @@
 <tns:nachricht.enova.entscheidung.2900003 xmlns:tns="http://www.xjustiz.de"
                                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                                           xsi:schemaLocation="http://www.xjustiz.de xjustiz_2900_dabag_3_3.xsd"><!--eNoVA: xsi:schemaLocation wurde auf den in answer-transform.xsl konfigurierten Wert gesetzt-->
-   <tns:nachrichtenkopf xjustizVersion="3.6.2"><!--TODO: auf 4.0.0 setzen--><!--eNoVA: Erstellungszeitpunkt wurde durch den aktuellen Systemzeitpunkt ersetzt-->
-      <tns:erstellungszeitpunkt>2026-12-29T11:37:45.3732649+01:00</tns:erstellungszeitpunkt>
+   <tns:nachrichtenkopf xjustizVersion="4.0.0"><!--eNoVA: Erstellungszeitpunkt wurde durch den aktuellen Systemzeitpunkt ersetzt-->
+      <tns:erstellungszeitpunkt>2026-12-30T11:03:41.8720832+01:00</tns:erstellungszeitpunkt>
       <tns:absender>
          <tns:informationen><!--Type.GDS.Kommunikationspartner-->
             <tns:auswahl_kommunikationspartner><!--eNoVA: Kommunikationspartner wurde durch den Wert aus sender-config.xml ersetzt-->
@@ -19,7 +19,7 @@
          <!--eNoVA: Aktenzeichen wurde durch den Wert aus dem Eingabefeld ersetzt-->
          <tns:aktenzeichen>asdf</tns:aktenzeichen>
          <!--eNoVA: Nachrichten-ID wurde durch eine von der Anwendung neu erzeugte eindeutige Nachrichten-ID ersetzt-->
-         <tns:eigeneNachrichtenID>98e6476a-57b0-41ae-84bf-ebe184a064aa</tns:eigeneNachrichtenID>
+         <tns:eigeneNachrichtenID>20d8098a-7cc9-465a-a9b9-8cf27f553fc2</tns:eigeneNachrichtenID>
       </tns:absender>
       <!--eNoVA: Empfängerdaten wurden aus den Daten des ursprünglichen Absenders übernommen-->
       <tns:empfaenger>
@@ -212,7 +212,8 @@
          </tns:beteiligung>
       </tns:verfahrensdaten>
    </tns:grunddaten>
-   <!--eNoVA: Schriftgutobjekte wurden durch den Inhalt aus schriftgutobjekte.xml ersetzt-->
+   <!--eNoVA: Schriftgutobjekte wurden durch den Inhalt aus schriftgutobjekte.xml ersetzt.-->
+   <!--eNoVA 4.0.0: Die Listversionen von Bestandteil auf "2.6" gesetzt.-->
    <tns:schriftgutobjekte>
       <tns:dokument>
          <tns:identifikation>
@@ -237,14 +238,14 @@
             </tns:dokumententyp>
             <tns:datei>
                <tns:dateiname>xjustiz_nachricht.xml</tns:dateiname>
-               <tns:bestandteil listVersionID="2.5"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.bestandteiltyp -->
+               <tns:bestandteil listVersionID="2.6"><!-- https://www.xrepository.de/details/urn:xoev-de:xjustiz:codeliste:gds.bestandteiltyp -->
                   <code>001</code>
                   <!-- 001='Original'-->
                </tns:bestandteil>
             </tns:datei>
             <tns:datei>
                <tns:dateiname>xjustiz_nachricht.xml.pkcs7</tns:dateiname>
-               <tns:bestandteil listVersionID="2.5">
+               <tns:bestandteil listVersionID="2.6">
                   <code>003</code>
                   <!-- 003='Signaturdatei'-->
                </tns:bestandteil>
