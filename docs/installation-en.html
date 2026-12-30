@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Installation – eNoVA Editor</title>
+    <title>Installation – eNoVA-Editor</title>
 
     <style>
         :root {
@@ -81,7 +81,7 @@
 <main>
     <p id="back-link">
         <a href="index.html#home">
-            ← Back to the eNoVA Editor
+            ← Back to the eNoVA-Editor
         </a>
     </p>
 
@@ -89,14 +89,14 @@
 
     <p>
         This guide is intended for administrators who want to deploy
-        the eNoVA Editor for their municipality or organization.
+        the eNoVA-Editor for their municipality or organization.
     </p>
 
 
-    <h2>1. Download the eNoVA Editor</h2>
+    <h2>1. Download the eNoVA-Editor</h2>
 
     <p>
-        Download the current version of the eNoVA Editor from the
+        Download the current version of the eNoVA-Editor from the
         GitHub Releases page.
     </p>
 
@@ -150,7 +150,7 @@ eNoVA-editor/
 ├── Input.htm
 ├── Output.htm
 ├── sender-config.xml
-├── caseworkers.xml
+├── caseworkers-template.xml
 ├── decision-config.xml
 ├── xml-output-config.xml
 ├── preview-config.xml
@@ -163,27 +163,10 @@ eNoVA-editor/
 
     <p>
         A separate Java installation is not required.
-        The required Java runtime is included in the eNoVA Editor package.
+        The required Java runtime is included in the
+		eNoVA-Editor package.
     </p>
 
-
-    <h3>Configure online help (optional)</h3>
-
-    <p>
-        Select the <strong>Hilfe</strong> (Help) link in the top right
-        to open online help in the default browser. IT administrators can change
-        the address in the UTF-8 file <code>help-config.properties</code> in the
-        application root directory, next to <code>eNoVA-editor.cmd</code>:
-    </p>
-
-    <pre>help.url=https://enova-editor.oss.muenchen.de/</pre>
-
-    <p>
-        Use a complete HTTP or HTTPS address;
-        If the file or <code>help.url</code> is missing, or the entry is blank,
-        the default help page <code>https://enova-editor.oss.muenchen.de/</code> is used. Invalid addresses or unreadable
-        configuration files are reported at startup; the editor remains usable.
-    </p>
 
     <h2>3. Configure the sender</h2>
 
@@ -201,411 +184,74 @@ eNoVA-editor/
 
     <pre>
 &lt;sender&gt;
-    &lt;name&gt;Municipality of Exampletown&lt;/name&gt;
+    &lt;name&gt;Gemeinde Musterstadt&lt;/name&gt;
 &lt;/sender&gt;
     </pre>
 
     <p>
-        The eNoVA Editor uses this name, among other things,
+        The eNoVA-Editor uses this name, among other things,
         when generating the XJustiz response.
     </p>
 	
 	<p>
-		If you need more than one entry in this file please notice issue: 
-		<a href="https://github.com/it-at-m/eNoVa-Editor/issues/124">https://github.com/it-at-m/eNoVa-Editor/issues/124</a>.
+		If you need more than one entry because you are part of a "Verwaltungsgemeinschaft" (administrative community), please read the additional hints in the
+		<a href="index.html#advanced" target="_top">advanced installation guide</a>.
+</p>
+
+	<h2>4. Configuring the Caseworker</h2>
+	<p>
+		Before generating a response file, each caseworker must enter their contact details. This can be done by clicking the <code>Kontaktdaten</code> button.
+	</p>
+
+	<p>
+		The caseworker's contact details only need to be entered once. It is recommended to provide general telephone numbers and group email addresses to ensure that someone is always reachable.<br>
+		The eNoVA.2900003 format does not include a specific field for identifying the exact issuing authority. 
+		Therefore, it is recommended to include this information in the "Anschriftenzusatz" field. Example: <i>Gemeinde Adorf - Vorkaufsrechtsstelle</i>.
 	</p>
 
 
-    <h2>4. Configure caseworkers</h2>
+	<p>
+		Further options for configuring contact details are described in the <a href="index.html#advanced" target="_top">extended installation guide</a>.
+	</p>
+
+
+    <h2>5. Permissions</h2>
 
     <p>
-        The caseworkers available for selection in the eNoVA Editor
-        are stored in a file <code>caseworkers.xml</code>.
-    </p>
-
-    <p>
-        If a <code>caseworkers.xml</code> exists in the installation directory,
-        only this file is used. The contact data is then maintained centrally,
-        and the "Kontaktdaten" button is not shown.
-    </p>
-
-    <p>
-        If there is no <code>caseworkers.xml</code> in the installation directory,
-        the "Sachbearbeiter*in" field shows the personal contact by first and
-        last name, and the "Kontaktdaten" button appears next to it.
-        With it, each user creates exactly one personal contact and can edit it
-        afterwards. Deleting it is not intended. The contact is saved in the
-        user directory. On Windows this is
-        <code>%APPDATA%\eNoVA-Editor\caseworkers.xml</code>; on Linux it is
-        <code>$XDG_CONFIG_HOME/eNoVA-Editor/caseworkers.xml</code>, or
-        <code>~/.config/eNoVA-Editor/caseworkers.xml</code> when
-        <code>XDG_CONFIG_HOME</code> is not set.
-        The directory can be customized on either platform with
-        <code>ENOVA_USER_HOME</code>.
-        Changes are available immediately, without a restart.
-    </p>
-
-    <p>
-        If the file in the user directory is invalid or contains more than one
-        entry, it is renamed to <code>caseworkers.xml.ungueltig</code>, and the
-        contact has to be created again with "Kontaktdaten".
-    </p>
-
-
-    <h2>5. Configure decisions (optional)</h2>
-
-    <p>
-        The file <code>decision-config.xml</code> defines which decisions
-        can be selected for a particular request.
-    </p>
-
-    <p>
-        For each request code, the permitted decision codes are specified.
-    </p>
-
-    <p>
-        Example:
-    </p>
-
-    <pre>
-&lt;request code="011"&gt;
-    &lt;decision code="019"/&gt;
-    &lt;decision code="020"/&gt;
-    &lt;decision code="031"/&gt;
-&lt;/request&gt;
-    </pre>
-	
-    <h2>6. Configure XML output</h2>
-
-    <p>
-        The file <code>xml-output-config.xml</code> defines which line endings
-        are used when the generated XML file is saved.
-    </p>
-
-    <p>
-        Allowed values are <code>CRLF</code>, <code>LF</code>,
-        <code>CR</code> and <code>NONE</code>.
-    </p>
-
-    <p>
-        Example:
-    </p>
-
-    <pre>
-&lt;xmlOutput&gt;
-    &lt;lineEnding&gt;LF&lt;/lineEnding&gt;
-&lt;/xmlOutput&gt;
-    </pre>
-
-    <ul>
-        <li><code>CRLF</code> – Carriage Return + Line Feed</li>
-        <li><code>LF</code> – Line Feed</li>
-        <li><code>CR</code> – Carriage Return</li>
-        <li><code>NONE</code> – line breaks are removed</li>
-    </ul>
-
-
-    <h3>Previews (HTML and PDF)</h3>
-
-    <p>
-        When a message is opened and when the answer is generated, the eNoVA
-        Editor writes an HTML preview and a PDF/A with the same name. The file
-        <code>preview-config.xml</code> defines for each of the four files where
-        it is saved (<code>storage</code>) and whether it is shown afterwards
-        (<code>show</code>).
-    </p>
-
-    <ul>
-        <li><code>input-folder</code> – in the folder of the opened XML file (default)</li>
-        <li><code>temp</code> – in the user's temp folder; the editor does not delete the files, whether the system cleans up the folder depends on its settings</li>
-        <li><code>none</code> – not saved. With <code>show="true"</code>, the HTML preview or the PDF is only created temporarily in the temp folder for display and deleted when the editor is closed normally</li>
-    </ul>
-
-    <p>
-        Default: all files in the folder of the XML file, all of them shown.
-        The PDF opens with the program registered for PDF files on the workstation.
-    </p>
-
-    <pre>
-&lt;previews&gt;
-    &lt;input&gt;
-        &lt;html storage="input-folder" show="true"/&gt;
-        &lt;pdf storage="input-folder" show="true"/&gt;
-    &lt;/input&gt;
-    &lt;answer&gt;
-        &lt;html storage="input-folder" show="true"/&gt;
-        &lt;pdf storage="input-folder" show="true"/&gt;
-    &lt;/answer&gt;
-&lt;/previews&gt;
-    </pre>
-
-
-    <h2>7. Customizable files</h2>
-
-    <p>
-        The following files may be customized if required:
-    </p>
-
-    <ul>
-        <li>
-            <code>Input.htm</code> – defines the HTML representation
-            of the incoming XJustiz message.
-        </li>
-        <li>
-            <code>Output.htm</code> – defines the HTML representation
-            of the generated XJustiz response.
-        </li>
-    </ul>
-
-    <p>
-        Changes to these files affect the representation in the browser and in the PDF.
-        The PDF uses the DejaVu Sans font from <code>fonts/</code>, unless the template embeds its own font file with <code>@font-face</code>.
-        They do not directly define the generated XJustiz response XML.
-    </p>
-
-
-    <h2>8. Technical files</h2>
-
-    <div class="notice">
-        The following files and directories are part of the technical
-        configuration or application logic and should normally not be modified.
-    </div>
-
-
-    <h3><code>app/</code></h3>
-
-    <p>
-        Contains the application, its required libraries and the bundled
-        Java runtime.
-    </p>
-
-    <p class="notice">
-        Files in this directory should not be manually modified,
-        moved or deleted.
-    </p>
-
-
-    <h3><code>codelists/</code></h3>
-
-    <p>
-        Contains the XML files for the XJustiz codelists used by the
-        eNoVA Editor.
-    </p>
-
-    <p>
-        <strong>Usage:</strong>
-        Codelists translate technical codes into human-readable descriptions
-        or provide the permitted values for selection fields.
-    </p>
-
-    <p>
-        For example, the values shown in the “Decision” selection field
-        are loaded from a codelist in this directory.
-    </p>
-
-    <p>
-        Codelists are also used when displaying XJustiz messages.
-        Technical codes, such as role or telecommunication types,
-        can be resolved to their corresponding descriptions.
-    </p>
-
-    <p>
-        <strong>Configuration:</strong>
-        The file <code>codelists.properties</code> defines which specific
-        codelist file is used for a particular purpose.
-    </p>
-
-    <p class="notice">
-        Files in this directory should not be replaced or modified individually
-        without checking that the codelist version and configuration still match.
-    </p>
-
-
-    <h3><code>codelists.properties</code></h3>
-
-    <p>
-        This file maps the codelist names used by the eNoVA Editor
-        to the corresponding XML files in the
-        <code>codelists/</code> directory.
-    </p>
-
-    <p>
-        <strong>Example:</strong>
-        <code>sachentscheidung.file</code> specifies which
-        <code>ENOVA.Sachentscheidung-*.xml</code> file is used for the
-        “Decision” selection field.
-    </p>
-
-    <p>
-        The file also describes the technical structure of the codelist XML files.
-        For example, it specifies which column contains the technical code
-        and which column contains the human-readable description.
-    </p>
-
-    <p>
-        Simplified process:
-    </p>
-
-    <pre>
-codelists.properties
-        ↓
-defines the codelist file to use
-        ↓
-codelists/*.xml
-        ↓
-technical code → human-readable description
-    </pre>
-
-    <p class="notice">
-        Changes to <code>codelists.properties</code> may cause a different
-        codelist version or an incompatible file to be used.
-        Changes should therefore only be made intentionally.
-    </p>
-
-
-    <h3><code>answer-transform.xsl</code></h3>
-
-    <p>
-        This file contains the XSLT transformation used to generate
-        the XJustiz response.
-    </p>
-
-    <p>
-        <strong>Usage:</strong>
-        When a response is generated, the eNoVA Editor passes the previously
-        loaded XJustiz XML together with the data entered in the application
-        to this XSLT file.
-    </p>
-
-    <p>
-        This currently includes, among other things:
-    </p>
-
-    <ul>
-        <li>file number</li>
-        <li>selected decision</li>
-        <li>selected caseworker</li>
-        <li>newly generated message ID</li>
-        <li>eNoVA Editor manufacturer information</li>
-    </ul>
-
-    <p>
-        The XSLT file then defines where these values are used in the generated
-        XJustiz response and which parts of the original message are retained
-        or modified.
-    </p>
-
-    <p>
-        Simplified process:
-    </p>
-
-    <pre>
-incoming XJustiz XML
-        +
-user input
-        ↓
-answer-transform.xsl
-        ↓
-XJustiz response XML
-    </pre>
-
-    <p class="notice">
-        Changes directly affect the generated XJustiz response.
-        Incorrect changes may result in incorrect content or a response that
-        no longer conforms to the expected XJustiz format.
-        Changes should therefore only be made by persons with the appropriate
-        XSLT and XJustiz knowledge and should be tested afterwards.
-    </p>
-
-    <h3><code>schriftgutobjekte.xml</code></h3>
-
-    <p>
-        This file contains the predefined Schriftgutobjekte section
-        for the generated XJustiz response.
-    </p>
-
-    <p>
-        The <code>answer-transform.xsl</code> completely replaces
-        the existing Schriftgutobjekte section from the input XML
-        with the contents of this file.
-    </p>
-
-    <p class="notice">
-        The file must be located in the installation directory
-        alongside <code>answer-transform.xsl</code>.
-        If additional files are to be sent with the beBPo message,
-        they must also be listed in this XML file.
-    </p>
-
-    <h3><code>eNoVA-editor.cmd</code></h3>
-
-    <p>
-        Starts the eNoVA Editor on Windows.
-    </p>
-
-    <p>
-        When started, the file sets the installation directory as the
-        application directory and then starts the bundled Java runtime
-        from the <code>app/</code> directory.
-    </p>
-
-    <h3><code>eNoVA-editor.sh</code></h3>
-
-    <p>
-        Starts the eNoVA Editor on Linux. The launcher is executable after
-        extracting the Linux archive and sets the installation directory before
-        starting its bundled Java runtime.
-    </p>
-
-    <p class="notice">
-        This file should normally not be modified.
-    </p>
-
-
-    <h2>9. Permissions</h2>
-
-    <p>
-        The eNoVA Editor creates the HTML views and response files
+        The eNoVA-Editor creates the PDF files (starting version 1.2.4), HTML views and response files
         in the same directory as the opened XML file.
+		It is required, that the user has writing permissions in this folder.
     </p>
 
-    <div class="notice">
-        Write access to the installation directory is not required for normal use.
-        If there is no <code>caseworkers.xml</code> in the installation directory,
-        the contact data requires write access to the user directory
-        <code>%APPDATA%\eNoVA-Editor</code> on Windows or
-        <code>$XDG_CONFIG_HOME/eNoVA-Editor</code> on Linux, or
-        <code>~/.config/eNoVA-Editor</code> when <code>XDG_CONFIG_HOME</code>
-        is not set.
-        The editor also stores the folder last used for “XML öffnen” there, in
-        <code>editor-state.properties</code>. Without write access, it remembers
-        the folder only until the editor is closed.
-        When configuration files such as
-        <code>sender-config.xml</code>,
-        <code>caseworkers.xml</code>,
-        <code>decision-config.xml</code>,
-        <code>xml-output-config.xml</code>,
-        <code>preview-config.xml</code>,
-        <code>Input.htm</code> or
-        <code>Output.htm</code>
-        need to be changed, it should be done by the central IT, who has administrative access.
-    </div>
+	<p>
+		Furthermore, on Windows, data is typically written to the <code>%APPDATA%\eNoVA-Editor</code> directory. 
+		The user generally has automatic write permissions for this location. Additional information on this can be found in the <a href="index.html#advanced" target="_top">extended installation guide</a>.
+	</p>
 
 
-    <h2>10. Start the application</h2>
+	<h2>6. Installing Plug-ins</h2>
 
-    <p>
-        Start the eNoVA Editor using:
-    </p>
+	<p>
+		Probably starting with version 1.3.0, the eNoVA-Editor will support plug-ins. 
+		Plug-ins extend the functionality of the eNoVA-Editor, helping to facilitate or automate tasks within the overall process.
+		These plug-ins are provided and supported exclusively by their respective developers. 
+		Further information regarding plug-ins can be found in the <a href="index.html#advanced" target="_top">extended installation guide</a>.
+	</p>
 
-    <pre>Windows: eNoVA-editor.cmd
-Linux:   ./eNoVA-editor.sh</pre>
+	<h2>7. Start the application</h2>
 
-    <p>
-        After startup, an XJustiz XML file can be opened and processed
-        using the application.
-    </p>
+	<p>
+		Depending on whether you are using Windows or Linux, the eNoVA-Editor must be launched in a different way:
+	</p>
+	
+	<ul>
+		<li><code>eNoVA-editor.cmd</code>: Launches the eNoVA-Editor on Windows.</li>
+		<li><code>eNoVA-editor.sh</code>: Launches the eNoVA-Editor on Linux.</li>
+	</ul>
 
+	<p>
+		Once launched, an XJustiz XML file can be opened and processed using the application.
+	</p>
 
     <p>
         For an initial test, you can download and use the file
@@ -622,9 +268,14 @@ Linux:   ./eNoVA-editor.sh</pre>
         subdirectory of <code>Documents</code>.
         It must not be stored in the installation directory
         <code>C:\Program Files\eNoVA-Editor</code>,
-        because the eNoVA Editor saves generated files in the same
+        because the eNoVA-Editor saves generated files in the same
         directory as the opened XML file.
     </div>
+	<h2>Advanced Settings</h2>
+	<p>
+		In certain special cases, it may be necessary to configure advanced settings. 
+		This, however, requires a higher level of IT expertise. The <a href="index.html#advanced" target="_top">Advanced Settings</a> page (only in German) provides a more in-depth look at the eNoVA-Editor.
+	</p>
 
 </main>
 
