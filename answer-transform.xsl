@@ -174,7 +174,7 @@
 		<tns:auswahl_kommunikationspartner>
 			<tns:sonstige>
 				<xsl:choose>
-					<xsl:when test="normalize-space($senderName-caseworker) = ''">">
+					<xsl:when test="normalize-space($senderName-caseworker) = ''">
 						<xsl:if test="$includeEnovaComments">
 							<xsl:comment>eNoVA: Empfänger wurde durch den Wert aus sender-config.xml gesetzt.</xsl:comment>
 						</xsl:if>
@@ -313,7 +313,7 @@
     <!-- Instanzbehörde: Ersetzt die bisherige Behördenbezeichnung durch den konfigurierten Absendernamen -->
     <xsl:template match="tns:grunddaten/tns:verfahrensdaten/tns:instanzdaten/tns:auswahl_instanzbehoerde/tns:sonstige">
 		<xsl:choose>
-			<xsl:when test="normalize-space($senderName-caseworker) = ''">">
+			<xsl:when test="normalize-space($senderName-caseworker) = ''">
 				<xsl:if test="$includeEnovaComments">
 					<xsl:comment>eNoVA: Instanzbehörde wurde durch den Wert aus sender-config.xml gesetzt.</xsl:comment>
 				</xsl:if>
