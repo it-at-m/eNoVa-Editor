@@ -381,7 +381,7 @@
 	<xsl:template match="tns:schriftgutobjekte">
         <xsl:if test="$includeEnovaComments">
             <xsl:comment>eNoVA: Schriftgutobjekte wurden durch den Inhalt aus schriftgutobjekte.xml ersetzt.</xsl:comment>
-			<xsl:if test="$xjustizVersion = '3.6.2'">
+			<xsl:if test="$xjustizVersion = '4.0.0'">
 				<!--Laut PDF ist bei 4.0.0 die Version 2.6 zu verwenden. Diese ist aber am 30.12.2026 noch nicht online gewesen.-->
 				<xsl:comment>eNoVA 4.0.0: Die Listversionen von Bestandteil auf "2.6" gesetzt.</xsl:comment>
 			</xsl:if>
@@ -393,7 +393,7 @@
 	<xsl:template match="tns:bestandteil/@listVersionID">
 		<xsl:attribute name="listVersionID">
 			<xsl:choose>
-				<xsl:when test="$xjustizVersion = '3.6.2'">2.6</xsl:when>
+				<xsl:when test="$xjustizVersion = '4.0.0'">2.6</xsl:when>
 				<xsl:otherwise>
 					<xsl:value-of select="."/>
 				</xsl:otherwise>
