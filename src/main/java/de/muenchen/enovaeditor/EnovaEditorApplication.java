@@ -22,6 +22,9 @@ public class EnovaEditorApplication extends Application {
     private static final double INITIAL_WIDTH = 800;
     private static final double INITIAL_HEIGHT = 600;
 
+    private MainController controller;
+    private int exitCode;
+
     @Override
     public void start(Stage stage) {
         try {
@@ -29,7 +32,7 @@ public class EnovaEditorApplication extends Application {
                     new FXMLLoader(EnovaEditorApplication.class.getResource("main-view.fxml"));
 
             Parent root = fxmlLoader.load();
-            MainController controller = fxmlLoader.getController();
+            controller = fxmlLoader.getController();
 
             Node resizeIndicator = (Node) fxmlLoader.getNamespace().get("resizeIndicator");
             resizeIndicator.visibleProperty().bind(stage.resizableProperty()
@@ -71,8 +74,10 @@ public class EnovaEditorApplication extends Application {
 
             stage.setScene(scene);
             stage.show();
+            controller.startPlugins();
 
         } catch (Exception exception) {
+            exitCode = 1;
             ProblemDialog.show(
                     Alert.AlertType.ERROR,
                     "Programm konnte nicht gestartet werden",
@@ -82,5 +87,14 @@ public class EnovaEditorApplication extends Application {
             );
             Platform.exit();
         }
+    }
+
+    @Override
+    public void stop() {
+        if (controller != null) {
+            controller.stopPlugins();
+        }
+        // Ein Plug-in kann trotz stop() Threads offen lassen, die die JVM ohne Fenster weiterlaufen ließen.
+        System.exit(exitCode);
     }
 }
