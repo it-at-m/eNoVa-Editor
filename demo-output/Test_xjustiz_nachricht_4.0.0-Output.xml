@@ -4,13 +4,13 @@
                                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                                           xsi:schemaLocation="http://www.xjustiz.de xjustiz_2900_dabag_3_3.xsd"><!--eNoVA: xsi:schemaLocation wurde auf den in answer-transform.xsl konfigurierten Wert gesetzt-->
    <tns:nachrichtenkopf xjustizVersion="4.0.0"><!--eNoVA: Erstellungszeitpunkt wurde durch den aktuellen Systemzeitpunkt ersetzt-->
-      <tns:erstellungszeitpunkt>2026-12-30T11:03:41.8720832+01:00</tns:erstellungszeitpunkt>
+      <tns:erstellungszeitpunkt>2026-12-30T15:50:47.0905135+01:00</tns:erstellungszeitpunkt>
       <tns:absender>
-         <tns:informationen><!--Type.GDS.Kommunikationspartner-->
-            <tns:auswahl_kommunikationspartner><!--eNoVA: Kommunikationspartner wurde durch den Wert aus sender-config.xml ersetzt-->
-               <tns:sonstige>Behördenname in sender-config.xml eintragen</tns:sonstige>
+         <tns:informationen>
+            <tns:auswahl_kommunikationspartner>
+               <tns:sonstige><!--eNoVA: Empfänger wurde durch den Wert aus caseworker.xml gesetzt.-->asrt892</tns:sonstige>
             </tns:auswahl_kommunikationspartner>
-            <tns:auswahl_verweisGrunddaten><!--optional--><!--eNoVA 4.0.0: Rollennummer wurde durch die nächste freie Rollennummer aus den vorhandenen Verfahrensdaten ersetzt-->
+            <tns:auswahl_verweisGrunddaten><!--eNoVA: Verweis auf Aussteller wird auf die nächste freie Rollennummer gesetzt.-->
                <tns:verweisBeteiligter>
                   <tns:ref.rollennummer>5</tns:ref.rollennummer>
                </tns:verweisBeteiligter>
@@ -19,7 +19,7 @@
          <!--eNoVA: Aktenzeichen wurde durch den Wert aus dem Eingabefeld ersetzt-->
          <tns:aktenzeichen>asdf</tns:aktenzeichen>
          <!--eNoVA: Nachrichten-ID wurde durch eine von der Anwendung neu erzeugte eindeutige Nachrichten-ID ersetzt-->
-         <tns:eigeneNachrichtenID>20d8098a-7cc9-465a-a9b9-8cf27f553fc2</tns:eigeneNachrichtenID>
+         <tns:eigeneNachrichtenID>e10552fd-2c8c-4ef9-80e7-4e49a749e660</tns:eigeneNachrichtenID>
       </tns:absender>
       <!--eNoVA: Empfängerdaten wurden aus den Daten des ursprünglichen Absenders übernommen-->
       <tns:empfaenger>
@@ -52,8 +52,8 @@
          <tns:verfahrensnummer>100000019136</tns:verfahrensnummer>
          <!--alphanumerisch-->
          <tns:instanzdaten>
-            <tns:auswahl_instanzbehoerde><!--Im Regelfall sollte dies identisch mit nachrichtenkopf.empfaenger sein --><!--eNoVA: Instanzbehörde wurde durch den Wert aus sender-config.xml ersetzt-->
-               <tns:sonstige>Behördenname in sender-config.xml eintragen</tns:sonstige>
+            <tns:auswahl_instanzbehoerde><!--Im Regelfall sollte dies identisch mit nachrichtenkopf.empfaenger sein --><!--eNoVA: Instanzbehörde wurde durch den Wert aus caseworker.xml gesetzt.-->
+               <tns:sonstige>asrt892</tns:sonstige>
             </tns:auswahl_instanzbehoerde>
             <tns:verfahrensgegenstand>
                <tns:gegenstand>Ersuchen Genehmigung GrdstVG; 100000019136</tns:gegenstand>

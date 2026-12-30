@@ -273,7 +273,6 @@
         Dort stehen die Rolle und die Person, die zu diesem Absender gehören.
         Die gefundenen Daten können danach innerhalb dieses Bereichs verwendet werden.
     -->
-	<!--   -------------------------- XJustiz-Version 3.6.2 ---------------------------   -->
     
 
     <p class="absender">
@@ -372,15 +371,6 @@
     </div>
 
     
-	
-		
-	
-	<!--   -------------------------- XJustiz-Version 4.0.0 ---------------------------   -->
-	<!-- Es wurde nur "tns:auswahl_verweisGrunddaten//tns:ref.rollennummer" gegen "tns:auswahl_verweisGrunddaten//tns:verweisBeteiligter" getauscht -->
-    
-
-
-
 
     <!-- Betreff / Verfahrensgegenstand -->
     <p class="betreff">
@@ -790,45 +780,31 @@
       Mit freundlichen Grüßen
     </p>
 
-    <!-- Sachbearbeiter: -->
-    <div class="sachbearbeiter">
-	
-		<!--   -------------------------- XJustiz-Version 3.6.2 ---------------------------   -->
-		
-	
-		  Oberverwaltungsrätin Dr.
-		
-		  Antonia
-		  
-		  
+    <!--
+        Sachbearbeiter:
+        Fall 1: Absender verweist über ref.rollennummer auf eine Beteiligung.
+        Dann werden Vorname und Nachname dieser Person ausgegeben.
 
-		  Allenthaler
-		  
-		  
-			  
-		
+        Fall 2: Keine ref.rollennummer vorhanden.
+        Dann wird auswahl_kommunikationspartner/sonstige verwendet.
+    -->
+    <div class="sachbearbeiter">	
+	  Oberverwaltungsrätin Dr.
+	
+      Antonia
 	  
-	  	<!--   -------------------------- XJustiz-Version 4.0.0 ---------------------------   -->
-		<!-- Es wurde nur "tns:auswahl_verweisGrunddaten//tns:ref.rollennummer" gegen "tns:auswahl_verweisGrunddaten//tns:verweisBeteiligter" getauscht -->
-		
-	
-		  
-		
-		  
-		  
-		  
+	  
 
-		  
-		  
-		  
-			  
-		
-		
+      Allenthaler
+	  
+	  
+
+      asrt892
     </div>
 
     <!-- Instanzbehörde -->
     <div class="behoerde">
-      Behördenname in sender-config.xml eintragen
+      asrt892
     </div>
     </div>
   </body>
