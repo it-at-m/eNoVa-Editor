@@ -15,7 +15,7 @@ public class ErsuchenSachentscheidungChecker {
     private static final String EXPECTED_ROOT =
             "nachricht.enova.entscheidung.2900003";
 
-    private static final String SUPPORTED_XJUSTIZ_VERSIONS =
+    private static final List<String> SUPPORTED_XJUSTIZ_VERSIONS =
             List.of("3.6.2", "4.0.0");
 
     public void check(Document document) throws AppException {
