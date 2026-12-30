@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?><!--Kommentierte Version von Dr. Rupert Späth, it@M, LH München. Stand: 29.12.2026-->
 <tns:nachricht.enova.entscheidung.2900003 xmlns:tns="http://www.xjustiz.de" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-	<tns:nachrichtenkopf xjustizVersion="4.0.0">
+	<tns:nachrichtenkopf xjustizVersion="3.6.2">
 		<tns:erstellungszeitpunkt>2026-12-29T14:40:13+02:00</tns:erstellungszeitpunkt>
 		<tns:absender>
 			<tns:informationen><!--Type.GDS.Kommunikationspartner-->
